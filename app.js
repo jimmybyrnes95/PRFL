@@ -290,7 +290,7 @@ V.android=()=>APP?phone('Android phone','icon-android.png',[['Open this page in 
 
 V.rules=()=>head('Da Rules','Run by co-commissioners Jim and Matt. This is the short version, and the league document settles any dispute.')+`<div class="band"><div class="in rules"><aside>${RULES.map((r,i)=>`<button data-r="${i}">${r[0]}</button>`).join('')}</aside><div>${RULES.map((r,i)=>`<section id="r${i}"><h2>${r[0]}</h2>${r[1].replace(/<table>/g,'<div class="scroll"><table>').replace(/<\/table>/g,'</table></div>')}</section>`).join('')}</div></div></div>`;
 
-const MENU=[['season-2026','Seasons','season'],['teams','Teams','team'],['ledger','Ledger'],['draft','Draft and Keepers'],['records','Records'],['rivalries','Rivalries'],['money','Money'],['rules','Da Rules']];
+const MENU=[['teams','Teams','team'],['season-2026','Seasons','season'],['ledger','Ledger'],['draft','Draft and Keepers'],['records','Records'],['rivalries','Rivalries'],['money','Money'],['rules','Da Rules']];
 function show(){const h=location.hash.slice(1)||'home',[,k,arg]=h.match(/^(season|team|game|rivalries|draft|ledger)-(.+)$/)||[,h];const f=V[k]||V.home;$('#app').innerHTML=f(arg);if(k==='game')need(arg.slice(0,4));$('#menu').innerHTML=MENU.map(m=>`<a href="#${m[0]}" class="${(m[2]||m[0])===(k==='game'?'season':k)||m[0]===k?'on':''}">${m[1]}</a>`).join('');$('#menu .on')?.scrollIntoView({block:'nearest',inline:'center'});scrollTo(0,0)}
 addEventListener('hashchange',show);
 const app=$('#app');
