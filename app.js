@@ -219,6 +219,9 @@ const need=y=>{if(window.STATS?.[y])return fill();if(document.querySelector(`scr
 const fill=()=>{const id=location.hash.slice(6),g=window.STATS?.[id.slice(0,4)]?.[id];if(g)document.querySelectorAll('#app [data-st]').forEach(e=>{const [i,j]=e.dataset.st.split(',');e.textContent=g[i][j]||''})};
 window.statsReady=fill;
 // copy of the Record Book's "All Time Records" tab: record, mark, when, team, beaten team, members
+const BOXNOTE='<p class="note boxnote">Click any underlined score to see the box score from that matchup.</p>';
+// from the Record Book, before Sleeper (Jim, 2026-12-30): the list in data.js only has streaks since 2021
+const OLDLOSS=[0,'Sal Camoia',8,'2020','','Now'];
 const ALLTIME=[
 ['Best overall record, playoffs included','14-3','2024','Enemy of the Realm','','Jim Byrnes'],
 ['Best regular-season record','12-2','2023','Enemy of the Realm','','Jim Byrnes'],
@@ -237,13 +240,13 @@ const ALLTIME=[
 ['Longest losing streak in a season','8','2020','Sal Camoia','','Mikey Nichols & Syd Murano']];
 const G={
 'All Time Records':()=>`<div style="grid-column:1/-1;min-width:0;display:grid;gap:10px">${tbl(['Record','Mark','Team','When','Managers'],ALLTIME.map(r=>[`<b>${r[0]}</b>`,`<b>${r[1]}</b>`,tm(r[3])+(r[4]?` over ${tm(r[4])}`:''),r[2],esc(r[5])]),['l w','l','l w','l','l'])}<p class="note">Through Week 16 of 2026. Playoff wins are winners-bracket games only, and a bye counts as a win in the best overall record. Sal Camoia is now Baked Mormons.</p></div>`,
-Games:()=>[['Most points, regular season',D.hi],['Most points, playoffs',D.hip],['Fewest points, regular season',LOWS()],['Fewest points, playoffs',D.lop]].map(([t,k])=>lb(t,k.map(r=>[tm(r[1]),r[3]?`${where(r[2])}, ${r[6]==='W'?'beat':'lost to'} ${esc(r[3])}`:where(r[2]),r[3]?played(r[2],r[6]==='W'?r[1]:r[3],n2(r[4])):n2(r[4])]),(t==='Most points, regular season'?'Tap a score for the box score.':''))).join('')+
+Games:()=>BOXNOTE+[['Most points, regular season',D.hi],['Most points, playoffs',D.hip],['Fewest points, regular season',LOWS()],['Fewest points, playoffs',D.lop]].map(([t,k])=>lb(t,k.map(r=>[tm(r[1]),r[3]?`${where(r[2])}, ${r[6]==='W'?'beat':'lost to'} ${esc(r[3])}`:where(r[2]),r[3]?played(r[2],r[6]==='W'?r[1]:r[3],n2(r[4])):n2(r[4])]))).join('')+
 lb('Biggest blowouts',D.blow.map(r=>[tm(r[1]),`Over ${esc(r[3])}, ${n2(r[4])} to ${n2(r[5])}, ${where(r[2])}`,played(r[2],r[1],n2(r[6]))]))+lb('Closest games',D.close.map(r=>[tm(r[1]),`Over ${esc(r[3])}, ${n2(r[4])} to ${n2(r[5])}, ${where(r[2])}`,played(r[2],r[1],n2(r[6]))]))+
 lb('Best scores that still lost',D.odd.filter(r=>r[0]==='High loss').map(r=>[tm(r[1]),`Lost to ${esc(r[3])}, who scored ${n2(r[5])}, ${where(r[2])}`,played(r[2],r[3],n2(r[4]))]))+lb('Worst scores that still won',D.odd.filter(r=>r[0]==='Low win').map(r=>[tm(r[1]),`Beat ${esc(r[3])}, who scored ${n2(r[5])}, ${where(r[2])}`,played(r[2],r[1],n2(r[4]))])),
-Seasons:()=>[['Best records',D.best,3],['Worst records',D.worst,3],['Most points scored',D.sp,4],['Fewest points scored',D.sf,4],['Most points allowed',D.sa,5]].map(([t,k,c])=>lb(t,k.map(r=>[tm(r[1]),`${r[2]}, ${c===3?n2(r[4])+' points':r[3]}`,c===3?r[3]:n2(r[c])]),t==='Fewest points scored'?'Since 2021.':'')).join('')+
-[['Longest winning streaks',D.ws],['Longest losing streaks',D.ls]].map(([t,k])=>lb(t,k.map(r=>[tm(r[1]),`${where(r[3])} to ${where(r[4])}`,r[2]]),t.includes('losing')?'Since 2021, and can span seasons. The longest in one season is eight, by Sal Camoia (now Baked Mormons) in 2020.':'Since 2021, and can span seasons.')).join('')+
-lb('Weeks as top scorer',D.wk.slice(0,10).map(r=>[tm(r[1]),`Lowest scorer ${r[3]} times`,r[2]]),'Regular season since 2021.'),
-Players:()=>lb('Best weeks by a starter',D.pw.map((r,i)=>[esc(r[1]),`${r[2]}, for ${tm(r[3])}, Week ${r[5]} of ${r[4]}<em>${esc(LINEUPS.weeks[i])}</em>`,played(...starts(r),n2(r[6]))]),'Tap a score for the box score.')+lb('Best seasons, Weeks 1 to 14',D.ps.map((r,i)=>[esc(r[1]),`${r[2]}, ${r[3]}<em>${esc(LINEUPS.seasons[i])}</em>`,n2(r[4])])),
+Seasons:()=>[['Best records',D.best,3],['Worst records',D.worst,3],['Most points scored',D.sp,4],['Fewest points scored',D.sf,4],['Most points allowed',D.sa,5]].map(([t,k,c])=>lb(t,k.map(r=>[tm(r[1]),`${r[2]}, ${c===3?n2(r[4])+' points':r[3]}`,c===3?r[3]:n2(r[c])]))).join('')+
+[['Longest winning streaks',D.ws],['Longest losing streaks',[OLDLOSS,...D.ls].sort((a,b)=>b[2]-a[2]).slice(0,10)]].map(([t,k])=>lb(t,k.map(r=>[r[5]==='Now'?`<b>${esc(r[1])}</b> (Now ${tm('Baked Mormons')})`:tm(r[1]),r[4]?`${where(r[3])} to ${where(r[4])}`:r[3],r[2]]))).join('')+
+lb('Weeks as top scorer',D.wk.slice(0,10).map(r=>[tm(r[1]),`Lowest scorer ${r[3]} times`,r[2]])),
+Players:()=>BOXNOTE+lb('Best weeks by a starter',D.pw.map((r,i)=>[esc(r[1]),`${r[2]}, for ${tm(r[3])}, Week ${r[5]} of ${r[4]}<em>${esc(LINEUPS.weeks[i])}</em>`,played(...starts(r),n2(r[6]))]))+lb('Best seasons, Weeks 1 to 14',D.ps.map((r,i)=>[esc(r[1]),`${r[2]}, ${r[3]}<em>${esc(LINEUPS.seasons[i])}</em>`,n2(r[4])])),
 Managers:()=>lb('Most trades',byMost(t=>MOVES.trades.filter(r=>r[2]===t||r[4]===t).length).map(([t,n])=>[tm(t),esc(D.managers[t]),n]),'Since 2020.')+lb('Most waiver and free agent moves',byMost(moved).map(([t,n])=>[tm(t),esc(D.managers[t]),n]),'Players added since 2020. The Jellyspotters joined in 2022.')+
 lb('Lineup efficiency',D.eff.filter(r=>T.includes(r[1])).map(r=>[tm(r[1]),`${n2(r[5])} points left on the bench`,pct(r[2])]),'Points started as a share of the best possible lineup.')+lb('Luckiest schedules',D.luck.filter(r=>T.includes(r[1])).map(r=>[tm(r[1]),`${r[2]} wins, ${n2(r[4])} expected`,(r[5]>0?'+':'')+n2(r[5])]),'Wins above what their weekly scores would earn against an average opponent.')+
 lb('Games lost by lineup choice',byMgr(m=>m.blown,m=>`Out of ${m.losses} losses`),'Losses the best possible lineup would have won, playoffs included. Since 2021.')+
@@ -305,7 +308,7 @@ lb('Weekly high score money',top(wk,x=>x).filter(r=>T.includes(r[0])).map(([t,x]
 lb('Biggest spenders',top(sp,o=>o[0]).filter(r=>T.includes(r[0])).map(([t,o])=>[tm(t),how(...o.slice(1)),usd(o[0])]),'FAAB, move fees and trade fees since 2020. Current teams only.')+
 lb('Most spent in one season',one.sort((a,b)=>b[2]-a[2]).slice(0,10).map(p=>[tm(p[1]),`${p[0]}. ${how(...p.slice(3))}`,usd(p[2])]),'Since 2020.')+
 lb('Most seasons without winning a dollar',top(dry,o=>o.z.length+o.z.length/o.n/9).filter(([,o])=>o.z.length).map(([t,o])=>[tm(t),`${span(o.z)}, out of ${n(o.n,'season')}`,o.z.length]))+
-lb('Playoff prize pool by season',YEARS.map(y=>[y,poolOf(y).tot]).sort((a,b)=>b[1]-a[1]).map(([y,p])=>[y,y===YEARS[0]&&POT?'Pork Bowl still to play':`Won by ${esc(res(y)[1])}`,usd(p)]),'What was left for the playoff prizes.')};
+lb('Playoff prize pool by season',YEARS.map(y=>[y,poolOf(y).tot]).sort((a,b)=>b[1]-a[1]).map(([y,p])=>[y,y===YEARS[0]&&POT?'Pork Bowl still to play':`Won by ${esc(res(y)[1])}`,usd(p)]))};
 // the Money List is a section of the Records tab (Jim, 2026-12-30); #money still opens it
 G.Money=()=>{const tot=Object.entries(D.money).map(([t,v])=>[t,v.reduce((a,b)=>a+(b||0),0),v]).sort((a,b)=>b[1]-a[1]);
 return `<section class="full"><h2>All-time winnings</h2><p>${tot[0][0]} have won the most, ${cash(tot[0][1])} since 2019.</p>${bars(tot.map(r=>[tm(r[0]),r[1],cash(r[1])]))}<p class="note">Prizes won, before entry fees. The 2026 final is still to come: ${FINAL[0]} and ${FINAL[1]} will add ${cash(POT[0])} or ${cash(POT[1])} each.</p><p><a href="#prizes">See the 2026 prizes and prize pool</a></p></section>
