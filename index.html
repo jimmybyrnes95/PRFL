@@ -474,7 +474,7 @@ V.teams=()=>head('Teams','The current PRFL roster: ten teams and the people who 
 <div class="band pale"><div class="in"><h2>All-time standings</h2>${tbl(['Team','Seasons','W-L','Win rate','Points per game','Allowed per game','vs. median'],D.alltime.map(r=>[tm(r[0]),r[1],r[2]+'-'+r[3],pct(r[4]),n2(r[6]),n2(r[8]),esc(r[9])]),['l name'])}<p class="note">Regular season, 2019 to 2026. Results against the weekly median count since 2025.</p></div></div>
 <div class="band"><div class="in two"><div><h2>Gone, not forgotten</h2>${tbl(['Team','Seasons','W-L'],D.retired.map(r=>[esc(r[0]),D.lineage[r[0]][0],r[2]+'-'+r[3]]),['l','l'])}</div><div><h2>Playoff records</h2>${tbl(['Team','Big Dick','Little Dick'],D.bdp.map(r=>{const l=D.ldp.find(x=>x[0]===r[0]);return [tm(r[0]),r[1]+'-'+r[2],l?l[1]+'-'+l[2]:'0-0']}),['l w'])}</div></div></div>`;
 
-// records a team holds: the All Time Records it owns, then first place (ties included) in the other Records lists
+// records a team holds: the ones it owns in ALLTIME, then first place (ties included) in the other Records lists
 const held=t=>{const me=x=>x===t,o=[],top=(k,l,v,title,mark,when)=>l.length&&l.filter(r=>v(r)===v(l[0])&&me(r[k])).forEach(r=>o.push([title,mark(r),when(r)])),now=l=>l.filter(r=>T.includes(r[1])),n=won(t),best=Math.max(...T.map(won)),cashOf=x=>D.money[x].reduce((a,b)=>a+(b||0),0);
 if(n===best)o.push(['Most Pork Bowl championships',n,YEARS.filter(y=>res(y)[1]===t).sort().join(', ')]);
 if(cashOf(t)===Math.max(...T.map(cashOf)))o.push(['Most prize money won',cash(cashOf(t)),'Since 2019']);
@@ -558,7 +558,7 @@ const starts=r=>{const [,,,t,y,w]=r,g=(REGULAR.games[y]||[]).find(g=>g[0]===w&&(
 const need=y=>{if(window.STATS?.[y])return fill();if(document.querySelector(`script[data-y="${y}"]`))return;const e=document.createElement('script');e.src=`stats-${y}.js`;e.dataset.y=y;document.body.append(e)};
 const fill=()=>{const id=location.hash.slice(6),g=window.STATS?.[id.slice(0,4)]?.[id];if(g)document.querySelectorAll('#app [data-st]').forEach(e=>{const [i,j]=e.dataset.st.split(',');e.textContent=g[i][j]||''})};
 window.statsReady=fill;
-// copy of the Record Book's "All Time Records" tab: record, mark, when, team, beaten team, members
+// copy of the Record Book's "All Time Records" tab, for the records on team pages and in search (its own section was removed by Jim, 2026-12-30): record, mark, when, team, beaten team, members
 // season record plus Big Dick Playoffs; a team in a semifinal that played no quarterfinal had a bye, which counts as a win (as in ALLTIME)
 const allRecs=()=>{const G=[...D.log,...OLDBDP];return Object.entries(D.standings).flatMap(([y,s])=>{const g=G.filter(x=>+x[0]===+y),q=(t,r)=>g.some(x=>(!r||x[1]===r)&&(x[2]===t||x[4]===t));
 return s.map(([t,w,l])=>({y:+y,t,w:w+g.filter(x=>x[2]===t).length+(q(t,'Semifinal')&&!q(t,'Quarterfinal')),l:l+g.filter(x=>x[4]===t).length,fin:!g.some(x=>x[1]==='Final')&&g.some(x=>x[1]==='Semifinal'&&x[2]===t)}))}).sort((a,b)=>b.w/(b.w+b.l)-a.w/(a.w+a.l)||b.w-a.w||b.y-a.y)};
@@ -582,7 +582,6 @@ const ALLTIME=[
 ['Longest winning streak in a season','10','2023 Weeks 1 to 10','Enemy of the Realm','','Jim Byrnes'],
 ['Longest losing streak in a season','8','2020','Sal Camoia','','Mikey Nichols & Syd Murano']];
 const G={
-'All Time Records':()=>`<div style="grid-column:1/-1;min-width:0;display:grid;gap:10px">${tbl(['Record','Mark','Team','When','Managers'],ALLTIME.map(r=>[`<b>${r[0]}</b>`,`<b>${r[1]}</b>`,tm(r[3])+(r[4]?` over ${tm(r[4])}`:''),r[2],esc(r[5])]),['l w','l','l w','l','l'])}<p class="note">Through Week 16 of 2026. Playoff wins are winners-bracket games only, and a bye counts as a win in the best overall record. Sal Camoia is now Baked Mormons.</p></div>`,
 Games:()=>BOXNOTE+[['Most points, regular season',D.hi],['Most points, playoffs',D.hip],['Fewest points, regular season',LOWS()],['Fewest points, playoffs',D.lop]].map(([t,k])=>lb(t,k.map(r=>[tm(r[1]),r[3]?`${where(r[2])}, ${r[6]==='W'?'beat':'lost to'} ${esc(r[3])}`:where(r[2]),r[3]?played(r[2],r[6]==='W'?r[1]:r[3],n2(r[4])):n2(r[4])]))).join('')+
 lb('Biggest blowouts',D.blow.map(r=>[tm(r[1]),`Over ${esc(r[3])}, ${n2(r[4])} to ${n2(r[5])}, ${where(r[2])}`,played(r[2],r[1],n2(r[6]))]))+lb('Closest games',D.close.map(r=>[tm(r[1]),`Over ${esc(r[3])}, ${n2(r[4])} to ${n2(r[5])}, ${where(r[2])}`,played(r[2],r[1],n2(r[6]))]))+
 lb('Best scores that still lost',D.odd.filter(r=>r[0]==='High loss').map(r=>[tm(r[1]),`Lost to ${esc(r[3])}, who scored ${n2(r[5])}, ${where(r[2])}`,played(r[2],r[3],n2(r[4]))]))+lb('Worst scores that still won',D.odd.filter(r=>r[0]==='Low win').map(r=>[tm(r[1]),`Beat ${esc(r[3])}, who scored ${n2(r[5])}, ${where(r[2])}`,played(r[2],r[1],n2(r[4]))])),
@@ -622,8 +621,8 @@ lb('Best keepers',R.keepers.map(fin),'Keepers since 2021 who gave the most over 
 `<section class="lb yr"><h3>First overall picks</h3><p class="note">The big number is where they finished at their position in Weeks 1–14, starting in 2021, the first season with Sleeper stats.</p><ol>${[...yrs].reverse().map(y=>{const b=brd(y);return `<li><i>${y}</i><span>${esc(b.board[0][0][0][0])}<small>${tm(b.order[0])}</small></span><b>${R.first[y]||'–'}</b></li>`}).join('')}</ol></section>`+
 `<section class="full"><h3>Draft spot and finish</h3>${tbl(['Draft spot','Win %','Pork Bowl wins','Pork Bowl losses','Bum Bowl wins','Toilet Bowl losses'],spots,['l'])}<p class="note">Regular season win % and results for the teams that drafted from each spot since ${yrs[0]}.</p></section>`+
 `<section class="full"><h3>Lottery luck</h3>${tbl(['Team','Lotteries','Places gained'],luck.map(r=>[tm(r[0]),r[1],sg(r[2])]),['l w'])}<p class="note">How much earlier (+) or later (−) each team got to choose than its lottery balls should bring on average, added up since ${Math.min(...draws.map(x=>x.y))}. Bum Bowl winners always choose first, so those years are left out. Luckiest draw: ${say(dr[0])}. Unluckiest: ${say(dr.at(-1))}.</p></section>`}
-let group='All Time Records';
-const recs=group=>head('Record book','Every number the league argues about. All Time Records, Money and Career go back to 2019. Most other lists start in 2021, when the league moved to Sleeper.')+`<div class="band"><div class="in"><div class="btns" role="group" aria-label="Record type">${['All Time Records','Money',...Object.keys(G).filter(g=>g!=='All Time Records'&&g!=='Money')].map(g=>`<button id="g-${g}" data-g="${g}" aria-pressed="${g===group}">${g}</button>`).join('')}</div><div class="lbs" id="lbs">${G[group]()}</div></div></div>`;
+let group='Career';
+const recs=group=>head('Record book','Every number the league argues about. Career and Money go back to 2019. Most other lists start in 2021, when the league moved to Sleeper.')+`<div class="band"><div class="in"><div class="btns" role="group" aria-label="Record type">${['Career','Money',...Object.keys(G).filter(g=>g!=='Career'&&g!=='Money')].map(g=>`<button id="g-${g}" data-g="${g}" aria-pressed="${g===group}">${g}</button>`).join('')}</div><div class="lbs" id="lbs">${G[group]()}</div></div></div>`;
 V.records=()=>recs(group);V.money=()=>recs('Money');
 
 let A='Enemy of the Realm',B='The Jellyspotters';
@@ -742,8 +741,8 @@ const S=[],add=(t,sub,at,words='')=>S.push({t,sub,at,k:plain(t+' '+sub+' '+words
 YEARS.forEach(y=>{const now=y===YEARS[0];add(`${y} season`,now?'Standings and playoffs':`${res(y)[1]} won the Pork Bowl`,`href="#season-${y}"`,'standings playoffs bracket results');add(`${y} transactions`,'Balances, waiver moves and trades',`href="#ledger-${y}"`,'ledger faab money');add(`${y} prizes`,'Payouts, high scores and prize pool',`href="#prizes-${y}"`,'winnings skull fuck award');add(`${y} draft`,'Draft board, keepers and lottery',`href="#draft-${y}"`);
 if(PUNISH[y])add(PUNISH[y],`${y} punishment, ${res(y)[4]}`,`href="#season-${y}"`,'toilet bowl loser wall of shame')});
 add('Franchise timeline','Every team’s finish, season by season','href="#history"','history');add('Everyone against everyone','Head-to-head records','href="#rivalries"','rivalries matchup matrix');add('Champions','Every Pork Bowl winner','href="#history"','history pork bowl');
-ALLTIME.forEach(r=>add(r[0],`${r[1]}, ${r[3]}, ${r[2]}`,'href="#records" data-rec="All Time Records"','record '+r[5]));
-Object.keys(G).filter(g=>g!=='All Time Records').forEach(g=>[...G[g]().matchAll(/<h[23][^>]*>(.*?)<\/h[23]>/g)].forEach(m=>add(strip(m[1]),`Records, ${g}`,`href="#records" data-rec="${g}"`)));
+ALLTIME.forEach(r=>add(r[0],`${r[1]}, ${r[3]}, ${r[2]}`,`href="#records" data-rec="${/week|blowout|Closest/.test(r[0])?'Games':/career/.test(r[0])?'Career':'Seasons'}"`,'record '+r[5]));
+Object.keys(G).forEach(g=>[...G[g]().matchAll(/<h[23][^>]*>(.*?)<\/h[23]>/g)].forEach(m=>add(strip(m[1]),`Records, ${g}`,`href="#records" data-rec="${g}"`)));
 return IX={P:Object.values(P),S,R:RULES.map((r,i)=>({i,t:r[0],x:strip(r[1]),k:plain(r[0]+' '+strip(r[1]))}))}};
 const results=()=>{const w=plain(SQ).split(' ').filter(Boolean);if(plain(SQ).length<2)return `<p class="note">Try a player to see who drafted, kept, traded or dropped them each season. You can also look up a team, an owner, a record, a season or a rule.</p>`;
 const I=index(),hit=k=>w.every(x=>(' '+k).includes(' '+x)||x.length>3&&k.replace(/ /g,'').includes(x)),n=(x,o)=>`${x} ${o}${x===1?'':'s'}`,first=k=>k.startsWith(plain(SQ))?0:1;
