@@ -237,6 +237,19 @@ go('Most losses, regular season',by(r=>r[3]),r=>r[3],r=>`${r[2]}-${r[3]} in ${r[
 const margins=()=>{const R=window.GAMEREC,m=(t,l)=>lb(t,l.map(([a,b,w,x,y])=>[tm(a),`Over ${esc(b)}, ${n2(x)} to ${n2(y)}, ${w}`,played(w,a,n2(x-y))])),
 P=s=>[...D.log].sort((a,b)=>s*(a[6]-b[6])).slice(0,5).map(g=>[g[2],g[4],`${g[0]} ${g[1]}`,g[3],g[5]]);
 return m('Biggest blowouts, regular season',R.blow)+m('Closest games, regular season',R.close)+m('Biggest blowouts, playoffs',P(-1))+m('Closest games, playoffs',P(1))};
+// ten more season lists (Jim, 2026-12-30). A season counts once its regular season is over (GAMEREC.thru); 2020 and 2019 have a different number of games
+const moreSeasons=()=>{const R=window.GAMEREC,sg=v=>(v>0?'+':v<0?'−':'')+n2(Math.abs(v)),go=(t,l,f)=>lb(t,l.slice(0,10).map(f)),
+S=Object.entries(D.standings).filter(([y])=>+y<=R.thru).flatMap(([y,s])=>s.map(r=>({y:+y,t:r[0],w:r[1],l:r[2],p:r[3],a:r[4],d:r[3]-r[4]}))),
+dif=x=>[tm(x.t),`${x.y}, ${x.w}-${x.l}`,sg(x.d)],rate=x=>x.w/(x.w+x.l),
+J=S.flatMap(x=>{const b=S.find(z=>z.t===x.t&&z.y===x.y-1);return b?[{...x,b,c:rate(x)-rate(b)}]:[]}),jump=x=>[tm(x.t),`${x.b.w}-${x.b.l} in ${x.b.y}, ${x.w}-${x.l} in ${x.y}`,(x.c>0?'+':'−')+Math.abs(x.c*100).toFixed(1)+'%'],
+luck=r=>[tm(r[0]),`${r[1]}, ${r[2]} on scores worth ${n2(r[3])} wins`,sg(r[4])],
+mv=T.flatMap(t=>Object.entries(MOVES.waivers[t]||{}).map(([y,v])=>[t,y,(v[0]||0)+(v[1]||0)])).sort((a,b)=>b[2]-a[2]||b[1]-a[1]);
+return go('Best point differential',[...S].sort((a,b)=>b.d-a.d),dif)+go('Worst point differential',[...S].sort((a,b)=>a.d-b.d),dif)+
+go('Fewest points allowed',S.filter(x=>x.y>=2021).sort((a,b)=>a.a-b.a),x=>[tm(x.t),`${x.y}, ${x.w}-${x.l}`,n2(x.a)])+
+go('Most weeks as top scorer in a season',R.tops,r=>[tm(r[0]),r[1],r[2]])+
+go('Biggest turnarounds',[...J].sort((a,b)=>b.c-a.c),jump)+go('Biggest collapses',[...J].sort((a,b)=>a.c-b.c),jump)+
+go('Luckiest seasons',R.lucky,luck)+go('Unluckiest seasons',R.unlucky,luck)+
+go('Best lineup efficiency in a season',R.eff,r=>[tm(r[0]),r[1],pct(r[2])])+go('Most waiver and free agent moves in a season',mv,r=>[tm(r[0]),r[1],r[2]])};
 // six more game lists (Jim, 2026-12-30), regular season since 2021, from gamerec.js
 const moreGames=()=>{const R=window.GAMEREC,duo=r=>[`${tm(r[0])} vs. ${tm(r[1])}`,`${n2(r[3])} to ${n2(r[4])}, ${r[2]}`,played(r[2],r[0],n2(r[3]+r[4]))];
 return lb('Highest-scoring matchups',R.high.map(duo))+lb('Lowest-scoring matchups',R.low.map(duo))+
@@ -270,7 +283,7 @@ lb('Best scores that still lost',GAMEREC.lost.map(([w,l,g,x,y])=>[tm(l),`Lost to
 Seasons:()=>[['Best records, regular season',D.best,3],['Worst records',D.worst,3],['Most points scored',D.sp,4],['Fewest points scored',D.sf,4],['Most points allowed',D.sa,5]].map(([t,k,c])=>lb(t,k.map(r=>[tm(r[1]),`${r[2]}, ${c===3?n2(r[4])+' points':r[3]}`,c===3?r[3]:n2(r[c])]))).join('')+
 lb('Best overall records, playoffs included',allRecs().slice(0,10).map(r=>[tm(r.t),r.y===YEARS[0]&&POT&&r.fin?`${r.y}, Pork Bowl still to play`:r.y,`${r.w}-${r.l}`]),'A playoff bye counts as a win.')+
 [['Longest winning streaks',D.ws],['Longest losing streaks',[OLDLOSS,...D.ls].sort((a,b)=>b[2]-a[2]).slice(0,10)]].map(([t,k])=>lb(t,k.map(r=>[r[5]==='Now'?`<b>${esc(r[1])}</b> (Now ${tm('Baked Mormons')})`:tm(r[1]),r[4]?`${where(r[3])} to ${where(r[4])}`:r[3],r[2]]))).join('')+
-lb('Weeks as top scorer',D.wk.slice(0,10).map(r=>[tm(r[1]),`Lowest scorer ${r[3]} times`,r[2]])),
+lb('Weeks as top scorer',D.wk.slice(0,10).map(r=>[tm(r[1]),`Lowest scorer ${r[3]} times`,r[2]]))+moreSeasons(),
 Career:()=>{const go=(t,rows,big,small)=>lb(t,rows.map(r=>[tm(r[0]),small(r),big(r)])),by=f=>[...D.alltime].sort((a,b)=>f(b)-f(a)||b[4]-a[4]),yr=r=>r[1]+(r[1]===1?' season':' seasons'),md=r=>r[9].split('-').map(Number);
 return go('Most wins, regular season',by(r=>r[2]),r=>r[2],r=>`${r[2]}-${r[3]} in ${yr(r)}`)+go('Best winning percentage, regular season',by(r=>r[2]/(r[2]+r[3])),r=>pct(r[4]),r=>`${r[2]}-${r[3]} in ${yr(r)}`)+
 go('Most playoff wins',[...D.bdp].sort((a,b)=>b[1]-a[1]||a[2]-b[2]),r=>r[1],r=>`${r[1]}-${r[2]} in the Big Dick Playoffs`)+go('Most wins against the league median',by(r=>md(r)[0]),r=>md(r)[0],r=>`${r[9]} since 2025`)+moreCareer(go,by)},
