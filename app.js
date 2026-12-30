@@ -222,6 +222,17 @@ window.statsReady=fill;
 // season record plus Big Dick Playoffs; a team in a semifinal that played no quarterfinal had a bye, which counts as a win (as in ALLTIME)
 const allRecs=()=>{const G=[...D.log,...OLDBDP];return Object.entries(D.standings).flatMap(([y,s])=>{const g=G.filter(x=>+x[0]===+y),q=(t,r)=>g.some(x=>(!r||x[1]===r)&&(x[2]===t||x[4]===t));
 return s.map(([t,w,l])=>({y:+y,t,w:w+g.filter(x=>x[2]===t).length+(q(t,'Semifinal')&&!q(t,'Quarterfinal')),l:l+g.filter(x=>x[4]===t).length,fin:!g.some(x=>x[1]==='Final')&&g.some(x=>x[1]==='Semifinal'&&x[2]===t)}))}).sort((a,b)=>b.w/(b.w+b.l)-a.w/(a.w+a.l)||b.w-a.w||b.y-a.y)};
+// ten more career lists (Jim, 2026-12-30), current teams only: from results, brackets, standings, alltime and bdp, so they update with data.js
+const moreCareer=(go,by)=>{const G=[...D.log,...OLDBDP],ys=l=>[...new Set(l)].sort().join(', '),cnt=(f,all)=>T.map(t=>[t,f(t)]).filter(r=>all||r[1].length).sort((a,b)=>b[1].length-a[1].length||Math.max(0,...b[1])-Math.max(0,...a[1])),
+won=k=>t=>D.results.filter(r=>r[k]===t).map(r=>r[0]),num=r=>r[1].length,yrs=r=>ys(r[1])||'None yet',seas=r=>D.alltime.find(x=>x[0]===r[0])[1],sg=v=>(v>0?'+':v<0?'−':'')+n2(Math.abs(v)),
+// a season still being played has no Final yet: both semifinal winners are in it
+finals=t=>[...new Set(G.filter(g=>g[1]==='Final'?g[2]===t||g[4]===t:g[1]==='Semifinal'&&g[2]===t).map(g=>+g[0]))],ins=t=>[...new Set(G.filter(g=>g[2]===t||g[4]===t).map(g=>+g[0]))],
+plus=t=>YEARS.filter(y=>D.standings[y].some(r=>r[0]===t&&r[1]>r[2]));
+return go('Pork Bowl championships',cnt(won(1)),num,yrs)+go('Pork Bowl appearances',cnt(finals),num,yrs)+
+go('Playoff appearances',cnt(ins,1),num,r=>`Out of ${seas(r)} seasons`)+go('Best playoff winning percentage',[...D.bdp].sort((a,b)=>b[3]-a[3]||b[1]-a[1]),r=>pct(r[3]),r=>`${r[1]}-${r[2]} in the Big Dick Playoffs`)+
+go('Most points',by(r=>r[5]),r=>n2(r[5]),r=>`Regular season, ${r[1]} seasons`)+go('Most points per game',by(r=>r[6]),r=>n2(r[6]),r=>`Regular season, ${r[1]} seasons`)+
+go('Best point differential',by(r=>r[5]-r[7]),r=>sg(r[5]-r[7]),r=>`${n2(r[5])} scored, ${n2(r[7])} allowed`)+go('Most winning seasons',cnt(plus,1),num,r=>`Out of ${seas(r)} seasons`)+
+go('Most losses, regular season',by(r=>r[3]),r=>r[3],r=>`${r[2]}-${r[3]} in ${r[1]} seasons`)+go('Toilet Bowl losses',cnt(won(4)),num,yrs)};
 const BOXNOTE='<p class="note boxnote">Click any underlined score to see the box score from that matchup.</p>';
 // from the Record Book, before Sleeper (Jim, 2026-12-30): the list in data.js only has streaks since 2021
 const OLDLOSS=[0,'Sal Camoia',8,'2020','','Now'];
@@ -251,7 +262,7 @@ lb('Best overall records, playoffs included',allRecs().slice(0,10).map(r=>[tm(r.
 lb('Weeks as top scorer',D.wk.slice(0,10).map(r=>[tm(r[1]),`Lowest scorer ${r[3]} times`,r[2]])),
 Career:()=>{const go=(t,rows,big,small)=>lb(t,rows.map(r=>[tm(r[0]),small(r),big(r)])),by=f=>[...D.alltime].sort((a,b)=>f(b)-f(a)||b[4]-a[4]),yr=r=>r[1]+(r[1]===1?' season':' seasons'),md=r=>r[9].split('-').map(Number);
 return go('Most wins, regular season',by(r=>r[2]),r=>r[2],r=>`${r[2]}-${r[3]} in ${yr(r)}`)+go('Best winning percentage, regular season',by(r=>r[2]/(r[2]+r[3])),r=>pct(r[4]),r=>`${r[2]}-${r[3]} in ${yr(r)}`)+
-go('Most playoff wins',[...D.bdp].sort((a,b)=>b[1]-a[1]||a[2]-b[2]),r=>r[1],r=>`${r[1]}-${r[2]} in the Big Dick Playoffs`)+go('Most wins against the league median',by(r=>md(r)[0]),r=>md(r)[0],r=>`${r[9]} since 2025`)},
+go('Most playoff wins',[...D.bdp].sort((a,b)=>b[1]-a[1]||a[2]-b[2]),r=>r[1],r=>`${r[1]}-${r[2]} in the Big Dick Playoffs`)+go('Most wins against the league median',by(r=>md(r)[0]),r=>md(r)[0],r=>`${r[9]} since 2025`)+moreCareer(go,by)},
 Players:()=>BOXNOTE+lb('Best weeks by a starter',D.pw.map((r,i)=>[esc(r[1]),`${r[2]}, for ${tm(r[3])}, Week ${r[5]} of ${r[4]}<em>${esc(LINEUPS.weeks[i])}</em>`,played(...starts(r),n2(r[6]))]))+lb('Best seasons, Weeks 1 to 14',D.ps.map((r,i)=>[esc(r[1]),`${r[2]}, ${r[3]}<em>${esc(LINEUPS.seasons[i])}</em>`,n2(r[4])])),
 Managers:()=>lb('Most trades',byMost(t=>MOVES.trades.filter(r=>r[2]===t||r[4]===t).length).map(([t,n])=>[tm(t),esc(D.managers[t]),n]),'Since 2020.')+lb('Most waiver and free agent moves',byMost(moved).map(([t,n])=>[tm(t),esc(D.managers[t]),n]),'Players added since 2020. The Jellyspotters joined in 2022.')+
 lb('Lineup efficiency',D.eff.filter(r=>T.includes(r[1])).map(r=>[tm(r[1]),`${n2(r[5])} points left on the bench`,pct(r[2])]),'Points started as a share of the best possible lineup.')+lb('Luckiest schedules',D.luck.filter(r=>T.includes(r[1])).map(r=>[tm(r[1]),`${r[2]} wins, ${n2(r[4])} expected`,(r[5]>0?'+':'')+n2(r[5])]),'Wins above what their weekly scores would earn against an average opponent.')+
