@@ -40,4 +40,7 @@ const NAME={champ:'BDP Champion',runner:'BDP Runner-Up',bum:'LDP Champion',toile
 window.championTrophy=(team,name,year)=>defs+`<svg class="cup" viewBox="0 0 200 366" role="img" aria-label="Championship trophy engraved ${name}, ${year}">${base(20,304,160,44,'',10,`<text x="100" y="${322}" font-size="${Math.min(14,230/team.length).toFixed(1)}" fill="#e0c48a" ${slab}>${name}</text><text x="100" y="338" font-size="13" fill="#e0c48a" ${slab}>${year}</text>`)}${T.champ}</svg>`;
 window.trophyCase=w=>{const shelf=ks=>{const l=ks.flatMap(k=>w[k].map(y=>[k,y]));return `<ul class="shelf">${l.length?l.map(([k,y])=>`<li><svg viewBox="8 0 184 300" role="img" aria-label="${NAME[k]}, ${y}">${T[k]}</svg><a href="#season-${y}"><b>${y}</b>${TAG[k]}</a></li>`).join(''):'<li class="bare">Nothing here yet</li>'}</ul>`};
 return defs+`<div class="case">${shelf(['champ','runner'])}${shelf(['bum','toilet'])}</div>`};
+// the case at the top of a season page: every trophy of that year with its team; an undecided one is null
+window.seasonCase=(w,link)=>{const li=k=>`<li><svg viewBox="8 0 184 300" role="img" aria-label="${NAME[k]} trophy">${T[k]}</svg><div class="plate"><b>${w[k]?link(w[k]):k==='champ'||k==='runner'?'Decided in Week 17':'Not decided yet'}</b>${NAME[k]}</div></li>`;
+return defs+`<div class="case year"><ul class="shelf">${li('champ')+li('runner')}</ul><ul class="shelf">${li('bum')+li('toilet')}</ul></div>`};
 })();
