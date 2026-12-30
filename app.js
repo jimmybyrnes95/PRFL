@@ -251,7 +251,27 @@ lb('Best waiver pickups',byMgr(m=>m.pick,m=>`Best: ${esc(m.bp[0])}, ${n2(m.bp[2]
 lb('Record in close games',byMgr(m=>m.cw/(m.cw+m.cl||1),(m,v)=>pct(v)+' won',(v,m)=>`${m.cw}-${m.cl}`,m=>m.cw),'Decided by 5 points or fewer, playoffs included. Since 2021.')+lb('Biggest waiver bids',D.bids.slice(0,10).map(r=>[esc(r[3]),`${r[4]}, ${tm(r[2])}, ${r[1]}`,'$'+r[5]])),
 // how well the league drafts, moved here from the draft page (Jim, 2026-12-30)
 Draft:()=>lb('Best drafters',D.hit.filter(r=>T.includes(r[1])).map(r=>[tm(r[1]),`${r[2]} hits in ${r[3]} graded picks`,pct(r[4])]),'Hits are picks since 2021 that finished as a top-10 QB or TE, top-20 RB or top-30 WR.')+lb('Best late picks',D.late.slice(0,10).map(r=>[esc(r[3]),`${tm(r[2])}, ${r[1]}. ${r[5].replace(/ \(.*/,'')}`,r[5].match(/finished (\w+)/)[1]]))+
-`<section class="lb"><h3>Where the hits are</h3><p class="note">Share of picks in each round since 2021 that were hits.</p>${bars(D.hitr.map(r=>['Round '+r[0],r[3],pct(r[3])]))}</section>`};
+`<section class="lb"><h3>Where the hits are</h3><p class="note">Share of picks in each round since 2021 that were hits.</p>${bars(D.hitr.map(r=>['Round '+r[0],r[3],pct(r[3])]))}</section>`+draftRecords()};
+// More draft records (Jim, 2026-12-30). Worked out from the boards, lotteries and results here; busts and keepers come from draftrec.js.
+function draftRecords(){
+const all=[],yrs=[...Object.keys(DRAFTS).map(Number),DY],brd=y=>y===DY?{order:D.order,board:D.board.map(r=>r.map(p=>[p]))}:DRAFTS[y];
+for(const y of yrs){const {order,board}=brd(y);board.forEach((r,i)=>r.forEach((c,j)=>c.forEach(p=>p[0]&&all.push({y,r:i+1,t:order[j],n:p[0],k:p[1]}))))}
+const by=(l,f)=>{const m=new Map;for(const x of l){const k=f(x);m.has(k)?m.get(k).push(x):m.set(k,[x])}return [...m.values()].sort((a,b)=>b.length-a.length||b.at(-1).y-a.at(-1).y)},
+span=l=>{const o=[...new Set(l.map(x=>x.y))].sort();return o.length>1&&o.at(-1)-o[0]===o.length-1?`${o[0]} to ${o.at(-1)}`:o.join(', ')},key=x=>pkey(x.n),
+firsts=by(all.filter(x=>x.r===1),key).slice(0,10),
+fav=by(all.filter(x=>T.includes(x.t)&&!/ DST$/.test(x.n)),x=>key(x)+x.t).slice(0,10),
+spots=Array.from({length:10},(_,i)=>{const o={w:0,l:0,c:0,r:0,b:0,t:0};for(const y of yrs){const t=brd(y).order[i],s=D.standings[y]?.find(r=>r[0]===t),q=res(y);if(s){o.w+=s[1];o.l+=s[2]}if(q){o.c+=q[1]===t;o.r+=q[2]===t;o.b+=q[3]===t;o.t+=q[4]===t}}return [i+1,pct(o.w/(o.w+o.l)),o.c||'–',o.r||'–',o.b||'–',o.t||'–']}),
+draws=Object.entries(LOTTERY).filter(([,l])=>l.odds).flatMap(([y,l])=>{const o=l.odds.filter(r=>r[2]),f=l.odds.length-o.length;return o.map(([,t,b])=>{const e=f+1+o.reduce((s,r)=>s+(r[1]===t?0:r[2]/(r[2]+b)),0),p=l.pick.indexOf(t)+1;return {y:+y,t,b,p,e,d:e-p}})}),
+sg=v=>(v>0.049?'+':v<-.049?'−':'')+Math.abs(v).toFixed(1),nth=n=>n+(['th','st','nd','rd'][n%10>3||n>10&&n<14?0:n%10]),
+luck=T.map(t=>{const l=draws.filter(x=>x.t===t);return [t,l.length,l.reduce((s,x)=>s+x.d,0),l]}).filter(r=>r[1]).sort((a,b)=>b[2]-a[2]),
+dr=[...draws].sort((a,b)=>b.d-a.d),say=x=>`${esc(x.t)} in ${x.y} (${x.b} balls, chose ${nth(x.p)})`,R=window.DRAFTREC,fin=r=>[esc(r[0]),`${tm(r[1])}, ${r[2]}. Round ${r[3]}, ${r[5].toFixed(1)} points`,r[4]];
+return lb('Most first-round picks',firsts.map(l=>[esc(l.at(-1).n),span(l),l.length]),`First-round picks since ${yrs[0]}, keepers included.`)+
+lb('Team favorites',fav.map(l=>[esc(l.at(-1).n),`${tm(l[0].t)}, ${span(l)}`,l.length]),'Most times the same team drafted or kept the same player.')+
+lb('Biggest busts',R.busts.map(fin),'Picks from the first three rounds since 2021 who fell furthest short of what their round usually brings. Injuries count. The big number is where they finished at their position in Weeks 1–14.')+
+lb('Best keepers',R.keepers.map(fin),'Keepers since 2021 who gave the most over what their round usually brings. The big number is where they finished at their position in Weeks 1–14.')+
+`<section class="lb yr"><h3>First overall picks</h3><p class="note">The big number is where they finished at their position in Weeks 1–14, starting in 2021, the first season with Sleeper stats.</p><ol>${[...yrs].reverse().map(y=>{const b=brd(y);return `<li><i>${y}</i><span>${esc(b.board[0][0][0][0])}<small>${tm(b.order[0])}</small></span><b>${R.first[y]||'–'}</b></li>`}).join('')}</ol></section>`+
+`<section class="full"><h3>Draft spot and finish</h3>${tbl(['Draft spot','Win %','Pork Bowl wins','Pork Bowl losses','Bum Bowl wins','Toilet Bowl losses'],spots,['l'])}<p class="note">Regular season win % and results for the teams that drafted from each spot since ${yrs[0]}.</p></section>`+
+`<section class="full"><h3>Lottery luck</h3>${tbl(['Team','Lotteries','Places gained'],luck.map(r=>[tm(r[0]),r[1],sg(r[2])]),['l w'])}<p class="note">How much earlier (+) or later (−) each team got to choose than its lottery balls should bring on average, added up since ${Math.min(...draws.map(x=>x.y))}. Bum Bowl winners always choose first, so those years are left out. Luckiest draw: ${say(dr[0])}. Unluckiest: ${say(dr.at(-1))}.</p></section>`}
 let group='All Time Records';
 const recs=group=>head('Record book','Every number the league argues about. All Time Records and Money go back to 2019. Most other lists start in 2021, when the league moved to Sleeper.')+`<div class="band"><div class="in"><div class="btns" role="group" aria-label="Record type">${['All Time Records','Money',...Object.keys(G).filter(g=>g!=='All Time Records'&&g!=='Money')].map(g=>`<button id="g-${g}" data-g="${g}" aria-pressed="${g===group}">${g}</button>`).join('')}</div><div class="lbs" id="lbs">${G[group]()}</div></div></div>`;
 V.records=()=>recs(group);V.money=()=>recs('Money');

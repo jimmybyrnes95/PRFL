@@ -49,6 +49,7 @@ tr.cut td{border-bottom:3px dashed var(--sear)}
 .lbs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 48px;align-items:start}
 .lb{display:grid;gap:8px}.lb ol{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
 .lb li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 8px;padding:9px 0;border-bottom:1px solid var(--line);margin:0;max-width:none;align-items:baseline}
+.lb.yr li{grid-template-columns:44px minmax(0,1fr) auto}
 .lb li>i{font-style:normal;color:var(--mute);font-size:15px}.lb small{display:block;font-size:14.5px;color:var(--mute);line-height:1.35}.lb li>b{font-size:19px;font-variant-numeric:tabular-nums;text-align:right}
 .lb li:first-child>b{font-size:27px;color:var(--blue)}.lb li:first-child span{font-size:19px}
 .figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 24px}
