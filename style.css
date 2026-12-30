@@ -122,4 +122,5 @@ td,th{padding:9px 6px;font-size:14.5px}.scroll td.l.name,.scroll th.l.name{posit
 .phone li span{display:flex;flex-wrap:wrap;gap:10px;max-width:60ch;width:100%}.phone li span:not(:has(button)){display:block}.phone input{font:16px Barlow,Arial,sans-serif;flex:1 1 220px;min-width:0;min-height:44px;padding:0 12px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
 @media(max-width:700px){.phone{grid-template-columns:minmax(0,1fr)!important}}
 @media(max-width:640px){.hero .add span{width:100%}}
+.pay{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}.pay p{flex:1 1 260px;margin:0}
 #install{display:none}.can #install{display:inline-flex;background:var(--yolk);border-color:var(--yolk)}.can .menu{display:none!important}@media(display-mode:standalone){.hero .add{display:none}}
