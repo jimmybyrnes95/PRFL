@@ -262,6 +262,15 @@ go('Most 30-point games',R.big,r=>`In ${st(r[2])}`,r=>r[1])+go('Most playoff poi
 go('Most Pork Bowls won as a starter',R.rings,r=>r[2].map(([y,t])=>`${y} for ${tm(t)}`).join(', '),r=>r[1])+go('Most teams started for',R.teams,r=>st(r[2]),r=>r[1])+
 go('Most traded',R.traded,r=>`Last in ${r[2]}`,r=>r[1])+
 `<div class="full"><h3>Best weeks and seasons by position</h3><div class="btns" role="group" aria-label="Position">${['QB','RB','WR','TE','K','DEF'].map(p=>`<button data-pos="${p}" aria-pressed="${p===POS}">${p==='DEF'?'DST':p}</button>`).join('')}</div><div class="lbs" id="bypos">${byPos()}</div></div>`};
+// eight more manager lists (Jim, 2026-12-30), current teams only, from managerrec.js; trade partners from MOVES.trades
+const moreManagers=()=>{const R=window.MANAGERREC,go=(t,l,s,v)=>lb(t,l.map(r=>[tm(r[0]),s(r),v(r)])),pk=r=>`${tm(r[1])}, Week ${r[3]} of ${r[2]}. `,rec=(t,l,w)=>go(t,l,r=>`${w}, in ${r[2]} games`,r=>r[1]),pr={};
+for(const t of MOVES.trades)if(T.includes(t[2])&&T.includes(t[4])){const k=[t[2],t[4]].sort().join('|');(pr[k]=pr[k]||[]).push(+t[0])}
+return lb('Best single waiver pickups',R.pick.map(r=>[esc(r[0]),pk(r)+(r[6]==='free_agent'?'Free agent':`$${r[4]} claim`),n2(r[5])]))+
+lb('Biggest wasted bids',R.waste.map(r=>[esc(r[0]),pk(r)+(r[5]?`${n2(r[5])} points started`:'No points started'),'$'+r[4]]))+
+go('Most points per FAAB dollar',R.value,r=>`${n2(r[1])} points started for $${r[2]}`,r=>n2(r[1]/r[2]))+go('Waiver claims won',R.claims,r=>`Won ${r[1]}, lost ${r[2]}`,r=>pct(r[1]/(r[1]+r[2])))+
+go('Most loyal to their draft',R.loyal,r=>`${r[1]} of ${r[2]} drafted players still there in Week 14`,r=>pct(r[1]/r[2]))+
+lb('Most frequent trade partners',Object.entries(pr).sort((a,b)=>b[1].length-a[1].length||Math.max(...b[1])-Math.max(...a[1])).slice(0,10).map(([k,y])=>{const [p,q]=k.split('|');return [`${tm(p)} and ${tm(q)}`,`Last in ${Math.max(...y)}`,y.length]}))+
+rec('Tough losses',R.tough,'Lost with a top-three score')+rec('Lucky wins',R.lucky,'Won with a bottom-three score')};
 // six more game lists (Jim, 2026-12-30), regular season since 2021, from gamerec.js
 const moreGames=()=>{const R=window.GAMEREC,duo=r=>[`${tm(r[0])} vs. ${tm(r[1])}`,`${n2(r[3])} to ${n2(r[4])}, ${r[2]}`,played(r[2],r[0],n2(r[3]+r[4]))];
 return lb('Highest-scoring matchups',R.high.map(duo))+lb('Lowest-scoring matchups',R.low.map(duo))+
@@ -304,7 +313,7 @@ Managers:()=>lb('Most trades',byMost(t=>MOVES.trades.filter(r=>r[2]===t||r[4]===
 lb('Lineup efficiency',D.eff.filter(r=>T.includes(r[1])).map(r=>[tm(r[1]),`${n2(r[5])} points left on the bench`,pct(r[2])]),'Points started as a share of the best possible lineup.')+lb('Luckiest schedules',D.luck.filter(r=>T.includes(r[1])).map(r=>[tm(r[1]),`${r[2]} wins, ${n2(r[4])} expected`,(r[5]>0?'+':'')+n2(r[5])]),'Wins above what their weekly scores would earn against an average opponent.')+
 lb('Games lost by lineup choice',byMgr(m=>m.blown,m=>`Out of ${m.losses} losses`),'Losses the best possible lineup would have won, playoffs included. Since 2021.')+
 lb('Best waiver pickups',byMgr(m=>m.pick,m=>`Best: ${esc(m.bp[0])}, ${n2(m.bp[2])} in ${m.bp[1]}`,n2),'Points started from players added off waivers or free agency, playoffs included. Since 2021; The Jellyspotters joined in 2022.')+
-lb('Record in close games',byMgr(m=>m.cw/(m.cw+m.cl||1),(m,v)=>pct(v)+' won',(v,m)=>`${m.cw}-${m.cl}`,m=>m.cw),'Decided by 5 points or fewer, playoffs included. Since 2021.')+lb('Biggest waiver bids',D.bids.slice(0,10).map(r=>[esc(r[3]),`${r[4]}, ${tm(r[2])}, ${r[1]}`,'$'+r[5]])),
+lb('Record in close games',byMgr(m=>m.cw/(m.cw+m.cl||1),(m,v)=>pct(v)+' won',(v,m)=>`${m.cw}-${m.cl}`,m=>m.cw),'Decided by 5 points or fewer, playoffs included. Since 2021.')+lb('Biggest waiver bids',D.bids.slice(0,10).map(r=>[esc(r[3]),`${r[4]}, ${tm(r[2])}, ${r[1]}`,'$'+r[5]]))+moreManagers(),
 // how well the league drafts, moved here from the draft page (Jim, 2026-12-30)
 Draft:()=>lb('Best drafters',D.hit.filter(r=>T.includes(r[1])).map(r=>[tm(r[1]),`${r[2]} hits in ${r[3]} graded picks`,pct(r[4])]),'Hits are picks since 2021 that finished as a top-10 QB or TE, top-20 RB or top-30 WR.')+lb('Best late picks',D.late.slice(0,10).map(r=>[esc(r[3]),`${tm(r[2])}, ${r[1]}. ${r[5].replace(/ \(.*/,'')}`,r[5].match(/finished (\w+)/)[1]]))+
 `<section class="lb"><h3>Where the hits are</h3><p class="note">Share of picks in each round since 2021 that were hits.</p>${bars(D.hitr.map(r=>['Round '+r[0],r[3],pct(r[3])]))}</section>`+draftRecords()};
