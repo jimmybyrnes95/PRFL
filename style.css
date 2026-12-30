@@ -149,3 +149,8 @@ nav #menu{flex:1 1 auto;min-width:0}nav .find{display:grid;place-items:center;wi
 @media(max-width:700px){.sr{grid-template-columns:minmax(0,1fr)}.pl summary small{display:block;margin:2px 0 0 18px}}
 
 .lbs .boxnote{grid-column:1/-1;margin:0}
+
+/* reigning champion on the home page */
+.rg{display:grid;grid-template-columns:230px minmax(0,1fr);gap:24px clamp(24px,5vw,64px);align-items:center}.cupa svg{display:block;width:100%;height:auto;filter:drop-shadow(0 12px 18px rgba(4,16,40,.45))}.rb{display:grid;gap:26px}.reign a{color:#fff}.reign .gm a:not(.box){color:var(--ink)}.reign .gm a.box{color:var(--blue)}
+.rn{display:grid;grid-template-columns:84px minmax(0,1fr);gap:18px;align-items:center}.rn svg{display:block;width:84px;height:84px}.rn a.big{font-size:clamp(28px,4vw,46px);text-decoration:none}.rn a.big:hover{text-decoration:underline}.rh{margin-top:8px}.rn p,.rt p{margin:6px 0 0}.figs.three{grid-template-columns:repeat(3,minmax(0,1fr))}.rt{display:grid;grid-template-columns:1fr 1.25fr;gap:24px}
+@media(max-width:700px){.rg{grid-template-columns:minmax(0,1fr)}.cupa{width:170px;margin:auto}.rn{grid-template-columns:64px minmax(0,1fr)}.rn svg{width:64px;height:64px}.rt{grid-template-columns:minmax(0,1fr)}.figs.three{gap:12px}.figs.three .big{font-size:23px}}
