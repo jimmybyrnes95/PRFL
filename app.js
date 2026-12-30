@@ -233,6 +233,17 @@ go('Playoff appearances',cnt(ins,1),num,r=>`Out of ${seas(r)} seasons`)+go('Best
 go('Most points',by(r=>r[5]),r=>n2(r[5]),r=>`Regular season, ${r[1]} seasons`)+go('Most points per game',by(r=>r[6]),r=>n2(r[6]),r=>`Regular season, ${r[1]} seasons`)+
 go('Best point differential',by(r=>r[5]-r[7]),r=>sg(r[5]-r[7]),r=>`${n2(r[5])} scored, ${n2(r[7])} allowed`)+go('Most winning seasons',cnt(plus,1),num,r=>`Out of ${seas(r)} seasons`)+
 go('Most losses, regular season',by(r=>r[3]),r=>r[3],r=>`${r[2]}-${r[3]} in ${r[1]} seasons`)+go('Toilet Bowl losses',cnt(won(4)),num,yrs)};
+// Jim (2026-12-30): blowouts and closest games are regular season lists (gamerec.js), with a top 5 for the Big Dick Playoffs (D.log)
+const margins=()=>{const R=window.GAMEREC,m=(t,l)=>lb(t,l.map(([a,b,w,x,y])=>[tm(a),`Over ${esc(b)}, ${n2(x)} to ${n2(y)}, ${w}`,played(w,a,n2(x-y))])),
+P=s=>[...D.log].sort((a,b)=>s*(a[6]-b[6])).slice(0,5).map(g=>[g[2],g[4],`${g[0]} ${g[1]}`,g[3],g[5]]);
+return m('Biggest blowouts, regular season',R.blow)+m('Closest games, regular season',R.close)+m('Biggest blowouts, playoffs',P(-1))+m('Closest games, playoffs',P(1))};
+// six more game lists (Jim, 2026-12-30), regular season since 2021, from gamerec.js
+const moreGames=()=>{const R=window.GAMEREC,duo=r=>[`${tm(r[0])} vs. ${tm(r[1])}`,`${n2(r[3])} to ${n2(r[4])}, ${r[2]}`,played(r[2],r[0],n2(r[3]+r[4]))];
+return lb('Highest-scoring matchups',R.high.map(duo))+lb('Lowest-scoring matchups',R.low.map(duo))+
+lb('Most points left on the bench',R.bench.map(r=>[tm(r[0]),`Scored ${n2(r[2])}, best lineup ${n2(r[3])}, ${r[1]}`,played(r[1],r[5],n2(r[4]))]))+
+lb('Best players left on the bench',R.benched.map(r=>[esc(r[0]),`${tm(r[1])}, ${r[2]}`,played(r[2],r[4],n2(r[3]))]))+
+lb('Perfect lineups',R.perfect.filter(r=>T.includes(r[0])).map(r=>[tm(r[0]),`Best possible lineup, out of ${r[2]} games`,r[1]]))+
+lb('Biggest one-man shows',R.solo.map(r=>[esc(r[0]),`${n2(r[3])} of ${n2(r[4])} points for ${tm(r[1])}, ${r[2]}`,played(r[2],r[5],pct(r[3]/r[4]))]))};
 const BOXNOTE='<p class="note boxnote">Click any underlined score to see the box score from that matchup.</p>';
 // from the Record Book, before Sleeper (Jim, 2026-12-30): the list in data.js only has streaks since 2021
 const OLDLOSS=[0,'Sal Camoia',8,'2020','','Now'];
@@ -254,8 +265,8 @@ const ALLTIME=[
 ['Longest losing streak in a season','8','2020','Sal Camoia','','Mikey Nichols & Syd Murano']];
 const G={
 Games:()=>BOXNOTE+[['Most points, regular season',D.hi],['Most points, playoffs',D.hip],['Fewest points, regular season',LOWS()],['Fewest points, playoffs',D.lop]].map(([t,k])=>lb(t,k.map(r=>[tm(r[1]),r[3]?`${where(r[2])}, ${r[6]==='W'?'beat':'lost to'} ${esc(r[3])}`:where(r[2]),r[3]?played(r[2],r[6]==='W'?r[1]:r[3],n2(r[4])):n2(r[4])]))).join('')+
-lb('Biggest blowouts',D.blow.map(r=>[tm(r[1]),`Over ${esc(r[3])}, ${n2(r[4])} to ${n2(r[5])}, ${where(r[2])}`,played(r[2],r[1],n2(r[6]))]))+lb('Closest games',D.close.map(r=>[tm(r[1]),`Over ${esc(r[3])}, ${n2(r[4])} to ${n2(r[5])}, ${where(r[2])}`,played(r[2],r[1],n2(r[6]))]))+
-lb('Best scores that still lost',D.odd.filter(r=>r[0]==='High loss').map(r=>[tm(r[1]),`Lost to ${esc(r[3])}, who scored ${n2(r[5])}, ${where(r[2])}`,played(r[2],r[3],n2(r[4]))]))+lb('Worst scores that still won',D.odd.filter(r=>r[0]==='Low win').map(r=>[tm(r[1]),`Beat ${esc(r[3])}, who scored ${n2(r[5])}, ${where(r[2])}`,played(r[2],r[1],n2(r[4]))])),
+margins()+
+lb('Best scores that still lost',D.odd.filter(r=>r[0]==='High loss').map(r=>[tm(r[1]),`Lost to ${esc(r[3])}, who scored ${n2(r[5])}, ${where(r[2])}`,played(r[2],r[3],n2(r[4]))]))+lb('Worst scores that still won',D.odd.filter(r=>r[0]==='Low win').map(r=>[tm(r[1]),`Beat ${esc(r[3])}, who scored ${n2(r[5])}, ${where(r[2])}`,played(r[2],r[1],n2(r[4]))]))+moreGames(),
 Seasons:()=>[['Best records, regular season',D.best,3],['Worst records',D.worst,3],['Most points scored',D.sp,4],['Fewest points scored',D.sf,4],['Most points allowed',D.sa,5]].map(([t,k,c])=>lb(t,k.map(r=>[tm(r[1]),`${r[2]}, ${c===3?n2(r[4])+' points':r[3]}`,c===3?r[3]:n2(r[c])]))).join('')+
 lb('Best overall records, playoffs included',allRecs().slice(0,10).map(r=>[tm(r.t),r.y===YEARS[0]&&POT&&r.fin?`${r.y}, Pork Bowl still to play`:r.y,`${r.w}-${r.l}`]),'A playoff bye counts as a win.')+
 [['Longest winning streaks',D.ws],['Longest losing streaks',[OLDLOSS,...D.ls].sort((a,b)=>b[2]-a[2]).slice(0,10)]].map(([t,k])=>lb(t,k.map(r=>[r[5]==='Now'?`<b>${esc(r[1])}</b> (Now ${tm('Baked Mormons')})`:tm(r[1]),r[4]?`${where(r[3])} to ${where(r[4])}`:r[3],r[2]]))).join('')+
