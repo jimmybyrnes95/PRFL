@@ -203,9 +203,19 @@ nav #menu{flex:1 1 auto;min-width:0}nav .find{display:grid;place-items:center;wi
 @media(prefers-reduced-motion:reduce){.race>div,.race i{transition:none}}
 .hwk .big{font-size:30px}
 
+/* side menu on phones */
+#mopen,#where{display:none}
+@media(max-width:700px),(max-height:500px) and (pointer:coarse){nav{height:62px;gap:6px}nav #menu,.jump{display:none}nav #where{display:block;flex:1;min-width:0;font:20px "Titan One",Barlow,sans-serif;padding-left:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mopen{display:grid;place-items:center;width:52px;height:48px;min-height:48px;padding:0;margin-right:-8px;border:0;border-radius:10px;background:none;color:#fff}[id^="s-"]{scroll-margin-top:-14px}}
+#side{position:fixed;inset:0 0 0 auto;width:min(340px,86vw);height:100dvh;max-height:none;max-width:none;margin:0;padding:0 18px calc(24px + env(safe-area-inset-bottom));border:0;background:var(--deep);color:#fff;overflow-y:auto;overscroll-behavior:contain}
+#side[open]{animation:side .22s ease-out}#side::backdrop{background:rgba(6,16,40,.6)}@keyframes side{from{transform:translateX(100%)}}@media(prefers-reduced-motion:reduce){#side[open]{animation:none}}html:has(#side[open]){overflow:hidden}
+#side .stop{display:flex;align-items:center;justify-content:space-between;height:62px;font:22px "Titan One",Barlow,sans-serif}#side .stop b{font-weight:400}#side .sx{border:0;background:none;color:#fff;font-size:24px;width:48px;min-height:48px;padding:0;margin-right:-10px;justify-content:center}
+#side ul{list-style:none;margin:0;padding:0;display:grid}#side li{margin:0;max-width:none}#side li a{display:block;padding:12px 14px;min-height:48px;font-size:19px;font-weight:600;color:#fff;text-decoration:none;border-top:1px solid rgba(255,255,255,.16)}#side li a[aria-current]{background:var(--yolk);color:#11161f;border-radius:8px}
+#side p{margin:20px 0 10px;font-weight:700;color:#b9cdec}#side .sj{display:grid;grid-template-columns:1fr 1fr;gap:8px}#side .sj button{min-height:46px;padding:6px 10px;border:0;border-radius:8px;background:#123b78;color:#fff;font-size:16px;line-height:1.2;justify-content:flex-start;text-align:left}
+
 </style></head>
 <body>
-<nav aria-label="Main"><a class="home" href="#home" aria-label="Home"><img src="logo.png" alt=""></a><div class="scroll" id="menu"></div><a class="find" href="#search" aria-label="Search"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></a></nav>
+<nav aria-label="Main"><a class="home" href="#home" aria-label="Home"><img src="logo.png" alt=""></a><span id="where"></span><div class="scroll" id="menu"></div><a class="find" href="#search" aria-label="Search"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></a><button id="mopen" aria-label="Menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 6.500h16M4 12h16M4 17.500h16"/></svg></button></nav>
+<dialog id="side" aria-label="Menu"></dialog>
 <main id="app"><div class="band"><p>Loading the league…</p></div></main>
 <footer><div class="in"><img src="logo.png" alt="Pork Roll Football League shield"><p>Pork Roll Football League. Established 2019, played on Sleeper. Stats run through Week 16 of the 2026 season; the Pork Bowl is Week 17.</p></div></footer>
 <script>window.PRFL_APP="https://porkrollfootballleague.com/"</script>
@@ -977,9 +987,10 @@ const FOLD=/^(\d{4} draft board|Who (can|could) be kept for \d{4}|\d{4} draft lo
 const fold=()=>document.querySelectorAll('#app .band h2').forEach(h=>{if(!FOLD.test(h.textContent))return;const p=h.parentElement,d=document.createElement('details'),m=document.createElement('summary'),t=document.createElement('div'),b=document.createElement('div');
 d.className='fold';b.className='fbody';p.insertBefore(d,h);t.append(h);if(h.textContent==='Trade Transactions'&&d.nextElementSibling?.matches('p.note'))t.append(d.nextElementSibling);m.append(t);while(d.nextSibling)b.append(d.nextSibling);d.append(m,b)});
 const go=id=>{const e=$('#s-'+id);if(!e)return;const d=e.querySelector('.fold');if(d)d.open=true;e.scrollIntoView()};
+let AT;
 function show(){const h=location.hash.slice(1)||'home',[,k,arg]=h.match(/^(season|team|game|rivalries|draft|ledger|prizes|moves|weeks)-(.+)$/)||[,h];const f=V[k]||V.home;$('#app').innerHTML=f(arg);if($('#rslide')){$('#rslide').oninput=e=>{rstop();rstep(+e.target.value)};rstep(RY.length-1)};if(['season','ledger','draft','prizes','moves','weeks'].includes(k))fold();if(k==='game')need(arg.slice(0,4));
 const y=arg?+arg.slice(0,4):YEARS[0],at=['season','game','ledger','draft','prizes','moves','weeks'].includes(k)?(y===YEARS[0]?'now':'history'):k==='team'?'teams':k==='money'?'records':k;
-$('#menu').innerHTML=MENU.map(m=>`<a href="#${m[0]}" class="${(m[2]||m[0])===at?'on':''}">${m[1]}</a>`).join('');$('#menu .on')?.scrollIntoView({block:'nearest',inline:'center'});scrollTo(0,0);if(k==='search')$('#sq').focus({preventScroll:true});if(['ledger','draft','prizes','moves','weeks'].includes(k)){go(k);document.fonts?.ready.then(()=>{if(location.hash.slice(1)===h)go(k)})}}
+$('#menu').innerHTML=MENU.map(m=>`<a href="#${m[0]}" class="${(m[2]||m[0])===at?'on':''}">${m[1]}</a>`).join('');AT=at;if($('#side').open)$('#side').close();$('#where').textContent=(MENU.find(m=>(m[2]||m[0])===at)||[,h==='home'?'Home':h==='search'?'Search':''])[1];$('#menu .on')?.scrollIntoView({block:'nearest',inline:'center'});scrollTo(0,0);if(k==='search')$('#sq').focus({preventScroll:true});if(['ledger','draft','prizes','moves','weeks'].includes(k)){go(k);document.fonts?.ready.then(()=>{if(location.hash.slice(1)===h)go(k)})}}
 addEventListener('hashchange',show);
 const app=$('#app');
 app.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;const d=a.dataset;if(d.rec)group=d.rec;if(d.lq)Object.assign(L,{y:+d.y,team:'',week:'',q:d.lq,due:false,open:false});if(d.rule)setTimeout(()=>$('#r'+d.rule)?.scrollIntoView(),60)});
@@ -987,6 +998,11 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
 app.addEventListener('change',e=>{if(e.target.id==='mine'){setMine(e.target.value);$('#s-mine').outerHTML=myTeam();$('#mine').focus({preventScroll:true});return}if(e.target.id==='pick'){const v=e.target.value;if(v)location.hash=v==='all'?'history':'season-'+v;return}if(e.target.id==='lteam'||e.target.id==='lweek'){L[e.target.id.slice(1)]=e.target.value;$('#lrows').innerHTML=ledger();return}if(e.target.id==='ta')A=e.target.value;else if(e.target.id==='tb')B=e.target.value;else return;$('#duel').innerHTML=duel()});
 app.addEventListener('input',e=>{if(e.target.id==='sq'){SQ=e.target.value;$('#sres').innerHTML=results();return}if(e.target.id==='lq'){L.q=e.target.value;$('#lrows').innerHTML=ledger();return}if(e.target.id!=='find')return;const q=e.target.value.trim().toLowerCase();let first;app.querySelectorAll('[data-p]').forEach(c=>{const hit=q.length>1&&c.dataset.p.includes(q);c.classList.toggle('hot',hit);if(hit)first??=c});first?.scrollIntoView({block:'nearest',inline:'center'})});
 new MutationObserver(mark).observe(app,{childList:true,subtree:true});
+// The side menu on phones (Jim, 2026-12-30): every page, then the sections of the page that is open, copied from its jump buttons. style.css hides the button rows there.
+const side=$('#side');
+$('#mopen').addEventListener('click',()=>{const h=location.hash.slice(1)||'home',js=[...app.querySelectorAll('.jump button')];
+side.innerHTML=`<div class="stop"><b>Menu</b><button class="sx" aria-label="Close menu">✕</button></div><ul>${[['home','Home'],...MENU,['search','Search']].map(m=>`<li><a href="#${m[0]}"${(m[2]||m[0])===(AT||h)?' aria-current="page"':''}>${m[1]}</a></li>`).join('')}</ul>${js.length?`<p>On this page</p><div class="sj">${js.map(b=>`<button data-j="${b.dataset.j}">${b.textContent}</button>`).join('')}</div>`:''}`;side.showModal()});
+side.addEventListener('click',e=>{const a=e.target.closest('a'),b=e.target.closest('button');if(a){const same=a.hash===(location.hash||'#home');side.close();if(same)scrollTo(0,0)}else if(b){side.close();if(b.dataset.j)go(b.dataset.j)}else if(e.target===side)side.close()});
 show();
 }
 

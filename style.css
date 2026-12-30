@@ -187,3 +187,12 @@ nav #menu{flex:1 1 auto;min-width:0}nav .find{display:grid;place-items:center;wi
 @media(max-width:700px){.cups{display:flex;overflow-x:auto;padding-bottom:8px}.cups button{flex:0 0 128px}.hgm{grid-template-columns:minmax(0,1fr)}.mus{gap:22px 14px}.frame{border-width:8px}.race>div{grid-template-columns:112px minmax(0,1fr);font-size:15px;gap:8px}.race em{padding-right:68px}#ryear{min-width:74px}}
 @media(prefers-reduced-motion:reduce){.race>div,.race i{transition:none}}
 .hwk .big{font-size:30px}
+
+/* side menu on phones */
+#mopen,#where{display:none}
+@media(max-width:700px),(max-height:500px) and (pointer:coarse){nav{height:62px;gap:6px}nav #menu,.jump{display:none}nav #where{display:block;flex:1;min-width:0;font:20px "Titan One",Barlow,sans-serif;padding-left:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mopen{display:grid;place-items:center;width:52px;height:48px;min-height:48px;padding:0;margin-right:-8px;border:0;border-radius:10px;background:none;color:#fff}[id^="s-"]{scroll-margin-top:-14px}}
+#side{position:fixed;inset:0 0 0 auto;width:min(340px,86vw);height:100dvh;max-height:none;max-width:none;margin:0;padding:0 18px calc(24px + env(safe-area-inset-bottom));border:0;background:var(--deep);color:#fff;overflow-y:auto;overscroll-behavior:contain}
+#side[open]{animation:side .22s ease-out}#side::backdrop{background:rgba(6,16,40,.6)}@keyframes side{from{transform:translateX(100%)}}@media(prefers-reduced-motion:reduce){#side[open]{animation:none}}html:has(#side[open]){overflow:hidden}
+#side .stop{display:flex;align-items:center;justify-content:space-between;height:62px;font:22px "Titan One",Barlow,sans-serif}#side .stop b{font-weight:400}#side .sx{border:0;background:none;color:#fff;font-size:24px;width:48px;min-height:48px;padding:0;margin-right:-10px;justify-content:center}
+#side ul{list-style:none;margin:0;padding:0;display:grid}#side li{margin:0;max-width:none}#side li a{display:block;padding:12px 14px;min-height:48px;font-size:19px;font-weight:600;color:#fff;text-decoration:none;border-top:1px solid rgba(255,255,255,.16)}#side li a[aria-current]{background:var(--yolk);color:#11161f;border-radius:8px}
+#side p{margin:20px 0 10px;font-weight:700;color:#b9cdec}#side .sj{display:grid;grid-template-columns:1fr 1fr;gap:8px}#side .sj button{min-height:46px;padding:6px 10px;border:0;border-radius:8px;background:#123b78;color:#fff;font-size:16px;line-height:1.2;justify-content:flex-start;text-align:left}
