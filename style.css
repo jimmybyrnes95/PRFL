@@ -187,7 +187,3 @@ nav #menu{flex:1 1 auto;min-width:0}nav .find{display:grid;place-items:center;wi
 @media(max-width:700px){.cups{display:flex;overflow-x:auto;padding-bottom:8px}.cups button{flex:0 0 128px}.hgm{grid-template-columns:minmax(0,1fr)}.mus{gap:22px 14px}.frame{border-width:8px}.race>div{grid-template-columns:112px minmax(0,1fr);font-size:15px;gap:8px}.race em{padding-right:68px}#ryear{min-width:74px}}
 @media(prefers-reduced-motion:reduce){.race>div,.race i{transition:none}}
 .hwk .big{font-size:30px}
-
-/* phones: rows of buttons become drop-down menus */
-select.dd{display:none}
-@media(max-width:700px),(max-height:500px) and (pointer:coarse){select.dd{display:block;max-width:420px}.hasdd,nav #menu a{display:none!important}nav #menu .dd{max-width:none;margin:0;min-height:46px;background:#123b78;color:#fff;border-color:#fff}nav #menu .dd option{background:#fff;color:#11161f}nav{height:61px}.jump .dd{max-width:none;min-height:44px;padding:6px 12px}.rules .dd{position:sticky;top:70px;z-index:3;max-width:none}.rules section{scroll-margin-top:56px}}

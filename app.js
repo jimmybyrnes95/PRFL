@@ -571,7 +571,7 @@ d.className='fold';b.className='fbody';p.insertBefore(d,h);t.append(h);if(h.text
 const go=id=>{const e=$('#s-'+id);if(!e)return;const d=e.querySelector('.fold');if(d)d.open=true;e.scrollIntoView()};
 function show(){const h=location.hash.slice(1)||'home',[,k,arg]=h.match(/^(season|team|game|rivalries|draft|ledger|prizes|moves|weeks)-(.+)$/)||[,h];const f=V[k]||V.home;$('#app').innerHTML=f(arg);if($('#rslide')){$('#rslide').oninput=e=>{rstop();rstep(+e.target.value)};rstep(RY.length-1)};if(['season','ledger','draft','prizes','moves','weeks'].includes(k))fold();if(k==='game')need(arg.slice(0,4));
 const y=arg?+arg.slice(0,4):YEARS[0],at=['season','game','ledger','draft','prizes','moves','weeks'].includes(k)?(y===YEARS[0]?'now':'history'):k==='team'?'teams':k==='money'?'records':k;
-$('#menu').innerHTML=MENU.map(m=>`<a href="#${m[0]}" class="${(m[2]||m[0])===at?'on':''}">${m[1]}</a>`).join('')+`<select class="dd" aria-label="Pages"><option value="">Menu</option>${MENU.map(m=>`<option value="${m[0]}">${m[1]}</option>`).join('')}</select>`;$('#menu .on')?.scrollIntoView({block:'nearest',inline:'center'});scrollTo(0,0);if(k==='search')$('#sq').focus({preventScroll:true});if(['ledger','draft','prizes','moves','weeks'].includes(k)){go(k);document.fonts?.ready.then(()=>{if(location.hash.slice(1)===h)go(k)})}}
+$('#menu').innerHTML=MENU.map(m=>`<a href="#${m[0]}" class="${(m[2]||m[0])===at?'on':''}">${m[1]}</a>`).join('');$('#menu .on')?.scrollIntoView({block:'nearest',inline:'center'});scrollTo(0,0);if(k==='search')$('#sq').focus({preventScroll:true});if(['ledger','draft','prizes','moves','weeks'].includes(k)){go(k);document.fonts?.ready.then(()=>{if(location.hash.slice(1)===h)go(k)})}}
 addEventListener('hashchange',show);
 const app=$('#app');
 app.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;const d=a.dataset;if(d.rec)group=d.rec;if(d.lq)Object.assign(L,{y:+d.y,team:'',week:'',q:d.lq,due:false,open:false});if(d.rule)setTimeout(()=>$('#r'+d.rule)?.scrollIntoView(),60)});
@@ -579,13 +579,5 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
 app.addEventListener('change',e=>{if(e.target.id==='mine'){setMine(e.target.value);$('#s-mine').outerHTML=myTeam();$('#mine').focus({preventScroll:true});return}if(e.target.id==='pick'){const v=e.target.value;if(v)location.hash=v==='all'?'history':'season-'+v;return}if(e.target.id==='lteam'||e.target.id==='lweek'){L[e.target.id.slice(1)]=e.target.value;$('#lrows').innerHTML=ledger();return}if(e.target.id==='ta')A=e.target.value;else if(e.target.id==='tb')B=e.target.value;else return;$('#duel').innerHTML=duel()});
 app.addEventListener('input',e=>{if(e.target.id==='sq'){SQ=e.target.value;$('#sres').innerHTML=results();return}if(e.target.id==='lq'){L.q=e.target.value;$('#lrows').innerHTML=ledger();return}if(e.target.id!=='find')return;const q=e.target.value.trim().toLowerCase();let first;app.querySelectorAll('[data-p]').forEach(c=>{const hit=q.length>1&&c.dataset.p.includes(q);c.classList.toggle('hot',hit);if(hit)first??=c});first?.scrollIntoView({block:'nearest',inline:'center'})});
 new MutationObserver(mark).observe(app,{childList:true,subtree:true});
-// On phones every row of more than three buttons is a drop-down instead (Jim, 2026-12-30). The menu copies the buttons and presses them; style.css (.dd) shows one or the other.
-const ROWS='.jump .scroll,.weeks,.btns[role=group],.rules aside';
-const drops=()=>app.querySelectorAll(ROWS).forEach(g=>{const b=[...g.querySelectorAll('button')];if(b.length<4)return;let s=g.previousElementSibling;if(!s?.matches('.dd')){s=document.createElement('select');s.className='dd';const l=g.getAttribute('aria-label')||'Rule';s.setAttribute('aria-label',l);
-if(!b.some(x=>x.hasAttribute('aria-pressed')))s.add(new Option(g.matches('aside')?'Go to a rule':'Go to a section',''));b.forEach((x,i)=>s.add(new Option(x.getAttribute('aria-label')||x.textContent,i)));g.classList.add('hasdd');g.before(s)}
-const on=b.findIndex(x=>x.getAttribute('aria-pressed')==='true');if(on>=0&&s.value!==String(on))s.value=on});
-new MutationObserver(drops).observe(app,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed']});
-document.addEventListener('change',e=>{const s=e.target,v=s.value;if(!s.matches('.dd')||v==='')return;if(s.closest('nav')){s.value='';if(location.hash==='#'+v)show();else location.hash=v;return}
-const b=s.nextElementSibling.querySelectorAll('button')[v];if(s.options[0].value==='')s.value='';b.click()});
 show();
 }
