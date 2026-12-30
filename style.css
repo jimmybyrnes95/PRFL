@@ -125,3 +125,24 @@ td,th{padding:9px 6px;font-size:14.5px}.scroll td.l.name,.scroll th.l.name{posit
 .pay{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}.pay p{flex:1 1 260px;margin:0}
 #install{display:none}.can #install{display:inline-flex;background:var(--yolk);border-color:var(--yolk)}.can .menu{display:none!important}@media(display-mode:standalone){.hero .add{display:none}}
 .hl{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin-bottom:12px}.hl h2{margin:0}
+.jump{position:sticky;top:64px;z-index:4;background:#fff;border-bottom:2px solid var(--ink);padding:8px max(5vw,16px)}.jump .scroll{display:flex;gap:8px;max-width:1240px;margin:auto;scrollbar-width:none}.jump button{flex:none;min-height:44px;padding:6px 14px;font-size:15px}
+[id^="s-"]{scroll-margin-top:48px}#lrows{scroll-margin-top:70px}
+@media(max-width:600px){.lot td,.lot th{white-space:normal!important;min-width:0!important;padding:9px 4px}}
+.pick{display:block;max-width:340px}.pick .note{display:block;margin-bottom:4px}
+.tl{border-collapse:separate;border-spacing:3px;width:100%}.tl td,.tl th{text-align:center;white-space:normal;padding:8px 6px;min-width:104px;border:0;font-size:14px;line-height:1.25;vertical-align:middle}.tl td{background:#eef1f6;border-radius:8px}.tl b,.tl small,.tl i{display:block}.tl small{font-size:13px}.tl i{font-size:12.5px}.tl th.name{text-align:left;position:sticky;left:0;background:#fff;min-width:140px;z-index:1}.tl .c,.key.c{background:var(--yolk)}.tl .r,.key.r{background:#c9dcf5}.tl .b,.key.b{background:var(--pink)}.tl .t,.key.t{background:#6b2a38;color:#fff}.tl td.old{outline:2px dashed var(--mute);outline-offset:-3px}.key{display:inline-block;padding:3px 10px;border-radius:6px;color:var(--ink);margin:0 4px 6px 0}
+@media(max-width:600px){.tl th.name{min-width:98px;font-size:13px}.tl td{min-width:92px}}
+.tl td.old.t{outline-color:#fff}
+.fold summary{display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;list-style:none;min-height:48px}.fold summary::-webkit-details-marker{display:none}.fold summary h2{margin:0}.fold summary .note{margin-top:4px}
+.fold summary::after{content:"Show";flex:none;min-width:84px;text-align:center;font-weight:600;font-size:16px;padding:9px 16px;border:2px solid var(--ink);border-radius:99px;background:#fff}.fold[open] summary::after{content:"Hide"}.fold summary:hover::after{background:var(--yolk)}
+.fbody{display:grid;gap:26px;grid-template-columns:minmax(0,1fr);padding-top:22px}.band:has(>.in>.fold:not([open])),.band:has(>.in>.lot>.fold:not([open])){padding-top:22px;padding-bottom:22px}
+.lbs .full{grid-column:1/-1;min-width:0;display:grid;gap:16px}
+.myh{display:grid;grid-template-columns:84px minmax(0,1fr) minmax(0,280px);gap:12px 20px;align-items:center}.myh h2{margin:0}.myh p{margin:4px 0 0}.myb svg{display:block;width:84px;height:84px}
+@media(max-width:700px){.myh{grid-template-columns:64px minmax(0,1fr)}.myb svg{width:64px;height:64px}.myh .pick{grid-column:1/-1;max-width:none}}
+tr.mine>td,tr.mine>th,.lb li.mine,.bars>div.mine{background:#ffefb8}
+nav #menu{flex:1 1 auto;min-width:0}nav .find{display:grid;place-items:center;width:48px;padding:0;margin-left:auto}
+.sq{display:grid;gap:8px;max-width:620px}.sq span{font-weight:600}.sq input{font:600 20px Barlow,Arial,sans-serif;min-height:56px;padding:0 18px;border:3px solid var(--yolk);border-radius:12px;background:#fff;color:var(--ink);width:100%}
+#sres{display:grid;gap:36px}#sres section{display:grid;gap:12px;min-width:0}#sres h2{margin:0}
+.sr{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}.sr li{border-top:1px solid var(--line);padding:11px 0}.sr a{font-weight:600;font-size:18px}.sr small{display:block;color:var(--mute);font-size:15px;margin-top:2px}
+.pl{border-top:1px solid var(--line)}.pl summary{cursor:pointer;padding:12px 0;min-height:44px}.pl summary b{font-size:19px}.pl summary small{margin-left:10px;color:var(--mute);font-size:15px}
+.pl dl{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px 16px;margin:4px 0 20px}.pl dt{font-weight:700;font-size:18px}.pl dd{margin:0;display:grid;gap:4px;justify-items:start}.pl dd>a{font-size:15px}
+@media(max-width:700px){.sr{grid-template-columns:minmax(0,1fr)}.pl summary small{display:block;margin:2px 0 0 18px}}
