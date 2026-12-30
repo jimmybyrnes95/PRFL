@@ -156,3 +156,6 @@ nav #menu{flex:1 1 auto;min-width:0}nav .find{display:grid;place-items:center;wi
 @media(max-width:700px){.rg{grid-template-columns:minmax(0,1fr)}.cupa{width:170px;margin:auto}.rn{grid-template-columns:64px minmax(0,1fr)}.rn svg{width:64px;height:64px}.rt{grid-template-columns:minmax(0,1fr)}.figs.three{gap:12px}.figs.three .big{font-size:23px}}
 /* week scores on the home page */
 .wk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,232px),1fr));gap:20px 26px}.wk h3{font-size:18px;margin-bottom:8px}.wk .gm{border:1px solid var(--line)}
+.reign .br{align-items:start}
+.weeks{display:flex;flex-wrap:wrap;gap:6px}.weeks button{min-width:46px;justify-content:center;padding:8px 6px}.wkv{display:grid;gap:18px;min-height:230px;align-content:start}.wkv h3{font-size:26px}.wkv .wk h3{font-size:18px}.gm .rec{font-weight:400;color:var(--mute)}
+@media(max-width:640px){.weeks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}.weeks button{min-width:0}}
