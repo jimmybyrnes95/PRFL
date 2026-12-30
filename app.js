@@ -3,7 +3,7 @@ const D=PRFL,$=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const slug=t=>t.toLowerCase().replace(/[^a-z]+/g,'-');
 const T=Object.keys(D.h2h).filter(t=>t!=='Dumb and Dumber'),all=t=>D.alltime.find(r=>r[0]===t);
-const n2=x=>Number(x).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),usd=x=>'$'+(Number.isInteger(x)?x.toLocaleString('en-US'):n2(x)),pct=x=>(x*100).toFixed(1)+'%',cash=x=>'$'+n2(x),POT=[1726.38,775.62];
+const n2=x=>Number(x).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),usd=x=>'$'+(Number.isInteger(x)?x.toLocaleString('en-US'):n2(x)),pct=x=>(x*100).toFixed(1)+'%',cash=x=>'$'+n2(x),POT=[1731.21,777.79];
 const tm=t=>T.includes(t)?`<a href="#team-${slug(t)}">${esc(t)}</a>`:esc(t);
 const YEARS=Object.keys(D.standings).map(Number).sort((a,b)=>b-a);
 const FINAL=['Enemy of the Realm','The Jellyspotters'];
