@@ -124,3 +124,4 @@ td,th{padding:9px 6px;font-size:14.5px}.scroll td.l.name,.scroll th.l.name{posit
 @media(max-width:640px){.hero .add span{width:100%}}
 .pay{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}.pay p{flex:1 1 260px;margin:0}
 #install{display:none}.can #install{display:inline-flex;background:var(--yolk);border-color:var(--yolk)}.can .menu{display:none!important}@media(display-mode:standalone){.hero .add{display:none}}
+.hl{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin-bottom:12px}.hl h2{margin:0}
