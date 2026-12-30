@@ -222,8 +222,8 @@ window.statsReady=fill;
 // season record plus Big Dick Playoffs; a team in a semifinal that played no quarterfinal had a bye, which counts as a win (as in ALLTIME)
 const allRecs=()=>{const G=[...D.log,...OLDBDP];return Object.entries(D.standings).flatMap(([y,s])=>{const g=G.filter(x=>+x[0]===+y),q=(t,r)=>g.some(x=>(!r||x[1]===r)&&(x[2]===t||x[4]===t));
 return s.map(([t,w,l])=>({y:+y,t,w:w+g.filter(x=>x[2]===t).length+(q(t,'Semifinal')&&!q(t,'Quarterfinal')),l:l+g.filter(x=>x[4]===t).length,fin:!g.some(x=>x[1]==='Final')&&g.some(x=>x[1]==='Semifinal'&&x[2]===t)}))}).sort((a,b)=>b.w/(b.w+b.l)-a.w/(a.w+a.l)||b.w-a.w||b.y-a.y)};
-// ten more career lists (Jim, 2026-12-30), current teams only: from results, brackets, standings, alltime and bdp, so they update with data.js
-const moreCareer=(go,by)=>{const G=[...D.log,...OLDBDP],ys=l=>[...new Set(l)].sort().join(', '),cnt=(f,all)=>T.map(t=>[t,f(t)]).filter(r=>all||r[1].length).sort((a,b)=>b[1].length-a[1].length||Math.max(0,...b[1])-Math.max(0,...a[1])),
+// ten more career lists (Jim, 2026-12-30), current teams only, plus Dumb and Dumber on championships, appearances and Toilet Bowl losses (his word): from results, brackets, standings, alltime and bdp, so they update with data.js
+const moreCareer=(go,by)=>{const G=[...D.log,...OLDBDP],ys=l=>[...new Set(l)].sort().join(', '),cnt=(f,all)=>(all?T:[...T,'Dumb and Dumber']).map(t=>[t,f(t)]).filter(r=>all||r[1].length).sort((a,b)=>b[1].length-a[1].length||Math.max(0,...b[1])-Math.max(0,...a[1])),
 won=k=>t=>D.results.filter(r=>r[k]===t).map(r=>r[0]),num=r=>r[1].length,yrs=r=>ys(r[1])||'None yet',seas=r=>D.alltime.find(x=>x[0]===r[0])[1],sg=v=>(v>0?'+':v<0?'−':'')+n2(Math.abs(v)),
 // a season still being played has no Final yet: both semifinal winners are in it
 finals=t=>[...new Set(G.filter(g=>g[1]==='Final'?g[2]===t||g[4]===t:g[1]==='Semifinal'&&g[2]===t).map(g=>+g[0]))],ins=t=>[...new Set(G.filter(g=>g[2]===t||g[4]===t).map(g=>+g[0]))],
