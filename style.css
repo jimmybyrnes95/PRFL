@@ -213,3 +213,6 @@ nav a[aria-haspopup]::after,#side summary::after{content:"";display:inline-block
 @media(min-width:701px){#app.nojump [id^="s-"]{scroll-margin-top:-14px}}
 #secs{max-height:calc(100vh - 80px);overflow-y:auto}#secs button:has(img),#side .fold2 button:has(img){display:flex;align-items:center;justify-content:flex-start;gap:12px;padding-top:5px;padding-bottom:5px}#secs button img,#side .fold2 button img{width:36px;height:36px;border-radius:50%;object-fit:cover;flex:none}#side .fold2 button[aria-current]{color:var(--yolk)}#app #s-points{scroll-margin-top:22px}
 @media(min-width:701px) and (max-width:900px){nav{gap:6px}nav #menu{gap:0}nav #menu a{padding:16px 6px;font-size:15px}nav #menu a[aria-haspopup]::after{width:6px;height:6px;margin-left:6px}}
+.slim{padding-top:16px;padding-bottom:16px}.slim .in{display:flex;flex-wrap:wrap;align-items:center;gap:6px 24px}.slim h1,.slim h2{font-size:clamp(27px,3.2vw,38px)}.slim p{font-size:17px;margin:0;color:#e8f0fc}.slim .btn,.slim .pick{margin-left:auto}
+.slim p{max-width:none}.slim .pick .note{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}@media(max-width:700px){.slim .btn{margin-left:0}.slim.bare{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}}
+@media(max-width:700px){.slim p{order:3}.slim .btn{order:4}.slim .in{column-gap:12px}}
