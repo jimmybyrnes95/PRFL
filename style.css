@@ -220,3 +220,7 @@ nav a[aria-haspopup]::after,#side summary::after{content:"";display:inline-block
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.getapp{padding-top:24px;padding-bottom:24px}.getapp .add{display:flex;flex-wrap:wrap;gap:0 22px}.getapp .add a{color:#fff;font-weight:600;padding:10px 0}
 .my .note{color:#e9e9ec}.myb img{display:block;width:84px;height:84px;border-radius:14px;border:4px solid var(--ta);object-fit:cover}.my .btn.y{background:var(--ta);border-color:var(--ta);color:var(--tb)}.my .btns>*{border-color:#fff}.my .btns>:not(.y){background:transparent;color:#fff}.my .figs>div{border-color:var(--ta)}@media(max-width:700px){.myb img{width:64px;height:64px}}
 .divs{gap:26px!important}.divs>div{display:grid;gap:8px}
+/* home page: the regular season table is as tall as the two division tables together (Jim, 2026-12-31) */
+@media(min-width:901px){.even{align-items:stretch}.even>div:first-child{grid-template-rows:auto 1fr}.even>div:first-child>.scroll{height:100%}.even>div:first-child table{height:100%}.even>div:first-child thead tr{height:1px}}
+@media(min-width:1200px){.even table{table-layout:fixed}.even th:nth-child(2){width:70px}.even th:nth-child(3){width:56px}.even th:nth-child(4){width:90px}.even th:nth-child(5){width:88px}}
+@media(min-width:901px) and (max-width:1199px){.even{gap:36px 28px}.even td,.even th{font-size:14.5px;padding-left:4px;padding-right:4px}}

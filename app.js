@@ -116,7 +116,7 @@ ${offYear()?offseason(offYear()):LIVE?weekScores():''}
 ${LIVE?reigning():''}
 ${porkBand()}
 ${potBand()}
-<div class="band pale"><div class="in two"><div><h2>${YEARS[0]} regular season</h2>${standings(YEARS[0],true)}<p><a href="#season-${YEARS[0]}">Bracket, weekly highs and trades</a></p></div><div class="divs"><h2>Division standings</h2>${divTables(YEARS[0])}</div></div></div>
+<div class="band pale"><div class="in"><div class="two even"><div><h2>${YEARS[0]} regular season</h2>${standings(YEARS[0],true)}</div><div class="divs"><h2>Division standings</h2>${divTables(YEARS[0])}</div></div><p><a href="#season-${YEARS[0]}">Bracket, weekly highs and trades</a></p></div></div>
 <div class="band blue slim getapp"><div class="in"><h2>Download the Official PRFL App</h2><p class="add">${ADD('iphone','Add to iPhone')} ${ADD('android','Add to Android')}</p></div></div>`};
 
 // official order: division winners first, then overall record. moves.js has it from 2021; 2019 and 2020 are from the Record Book.
