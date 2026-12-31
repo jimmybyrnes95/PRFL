@@ -661,6 +661,20 @@ try{const f=async u=>{const r=await fetch(`https://api.sleeper.app/v1/league/${L
 LR.d=d;LR.tx=tx.flat().filter(x=>x.status==='complete').sort((a,b)=>b.created-a.created);LR.at=Date.now();const e=$('#s-roster'),t=T.find(t=>slug(t)===location.hash.slice(6));if(e&&t)e.outerHTML=troster(t)}catch{}
 lrBusy=false};
 addEventListener('hashchange',rosterPull);document.addEventListener('visibilitychange',rosterPull);setInterval(rosterPull,12e4);
+// Live waiver moves (Jim, 2026-12-31): every pickup made since the last update comes straight from Sleeper, checked every 2 minutes while the page is open. LD.tx is the time of the last pickup in data.js.
+// The fee is $2 plus the bid. It comes off the team's balance and goes into the pot, split like the Portal does ($300 for the two smaller prizes, then 69% and 31%). Drops without a pickup have no fee, so they stay off.
+const MV={at:0,busy:false,upto:LD?.tx||0};
+const mvWeek=ts=>{const day=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(ts)),o=new Date(LD.days[1][0]+'T12:00:00Z');while(o.getUTCDay()!==2)o.setUTCDate(o.getUTCDate()-1);const n=Math.round((new Date(day+'T12:00:00Z')-o)/864e5);return n<0?'Preseason':String(1+Math.floor(n/7))};
+const mvName=p=>{const m=LD.P[p];return !m?'New player':m[1]==='DEF'?m[0].split(' ').pop()+' DST':m[0].replace(/\s+(Sr\.|Jr\.|II|III)$/,'')};
+const addMoves=tx=>{let n=0;tx.filter(x=>x.status==='complete'&&(x.type==='waiver'||x.type==='free_agent')&&x.adds&&x.status_updated>MV.upto).sort((a,b)=>a.status_updated-b.status_updated).forEach(x=>{const t=LD.T[x.roster_ids[0]],k=D.tracker.find(r=>r[0]===t),bid=x.settings?.waiver_bid||0;MV.upto=x.status_updated;if(!k)return;
+Object.keys(x.adds).forEach(p=>{const fee=bid+2;k[1]+=bid;k[2]-=bid;k[3]++;k[5]+=fee;k[8]=Math.round((k[8]-fee)*100)/100;D.ledger.push([mvWeek(x.status_updated),t,mvName(p),Object.keys(x.drops||{}).map(mvName).join(', ')||'-',bid,fee,k[8]>=0?1:0]);if(POT){POT[0]=Math.round((POT[0]+fee*.69)*100)/100;POT[1]=Math.round((POT[1]+fee*.31)*100)/100}n++})});return n};
+// puts the new numbers on the open page without moving it; a part someone is typing in keeps its filters
+const movesPaint=()=>{const h=location.hash.slice(1)||'home',m=h.match(/^(season|ledger|moves|balance|prizes|weeks|keepers|draft)-(\d{4})$/);if(h!=='home'&&!(m&&+m[2]===YEARS[0]))return;const t=document.createElement('template');t.innerHTML=h==='home'?V.home():V.season(YEARS[0]);
+['s-mine','s-pork','s-pot','s-ledger','s-balance','s-moves','s-weekly'].forEach(i=>{const a=document.getElementById(i),b=t.content.getElementById(i);if(!a||!b)return;if(!a.contains(document.activeElement))a.replaceWith(b);else if(i==='s-moves')$('#lrows').innerHTML=ledger()});mark()};
+const movesPull=async()=>{if(!APP||!LIVE||!LD?.tx||LD.y!==YEARS[0]||document.hidden||MV.busy||Date.now()-MV.at<6e4)return;MV.busy=true;
+try{const w=Math.min(17,lastOf(LD.y)+1),a=await Promise.all([...new Set([Math.max(1,w-1),w])].map(async w=>{const r=await fetch(`https://api.sleeper.app/v1/league/${LD.id}/transactions/${w}`);if(!r.ok)throw r.status;return r.json()}));MV.at=Date.now();if(addMoves(a.flat()))movesPaint()}catch{}
+MV.busy=false};
+addEventListener('hashchange',movesPull);document.addEventListener('visibilitychange',movesPull);setInterval(movesPull,12e4);
 setInterval(()=>{if(gameDay()&&!(over()&&LV.w===liveWeek()))livePull()},6e4);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-LV.at>3e4)livePull()});
 
@@ -742,5 +756,5 @@ document.addEventListener('click',e=>{if(SK&&!e.target.closest('#secs,#menu [dat
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SK){const a=$(`#menu [data-top=${SK}]`);secOpen('');a.focus()}});
 addEventListener('resize',()=>{if(SK)secOpen('')});
 show();
-livePull();rosterPull();
+livePull();rosterPull();movesPull();
 }
