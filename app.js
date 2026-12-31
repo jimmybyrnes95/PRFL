@@ -74,7 +74,7 @@ const highLine=(y,w,l)=>{if(l.length<2)return '';const [t,p]=l.flatMap(g=>[[g[2]
 const weekScores=()=>{const y=YEARS[0],w=lastOf(y),l=weekGames(y,w),n=toPlay(y,w+1),next=n.length&&n[0][0]!=='Final';if(!w&&!next)return '';
 return `<div class="band" id="s-week"><div class="in">${w?`<div><h2>Week ${w} scores</h2>${highLine(y,w,l)}</div>${scoreCards(y,l)}`:''}${next?`<div${w?' style="margin-top:14px"':''}><h2>Week ${w+1} schedule</h2></div>${gameCards(y,n)}`:''}<p><a href="#weeks-${y}">Every week of the ${y} season</a></p></div></div>`};
 // Scores and schedule on the season page: a button for each week. The running season opens on the week to be played, past ones on Week 1.
-const weekView=(y,w)=>{const l=weekGames(y,w),n=toPlay(y,w);return l.length?`<div><h3>Week ${w} scores</h3>${highLine(y,w,l)}</div>${scoreCards(y,l)}`:n.length?`<div><h3>Week ${w} schedule</h3></div>${gameCards(y,n)}`:`<div><h3>Week ${w}</h3><p>${w>14?'These matchups are set once the week before is final.':'The schedule isn’t on Sleeper yet.'}</p></div>`};
+const weekView=(y,w)=>{const l=weekGames(y,w),n=toPlay(y,w);return l.length?`<div><h3>Week ${w} scores</h3>${highLine(y,w,l)}</div>${scoreCards(y,l)}`:n.length&&y===LD?.y&&w===LV.w&&liveOn()?`<div><h3>Week ${w} ${over()?'scores, unofficial':'live scores'}</h3>${liveNote()}</div>${liveCards()}`:n.length?`<div><h3>Week ${w} schedule</h3></div>${gameCards(y,n)}`:`<div><h3>Week ${w}</h3><p>${w>14?'These matchups are set once the week before is final.':'The schedule isn’t on Sleeper yet.'}</p></div>`};
 const weeksPart=y=>{const last=lastOf(y);if(!last&&!window.SCHEDULE?.[y])return '';const cur=y!==YEARS[0]?1:Math.min(17,last+1);
 return `<div class="band" id="s-weeks"><div class="in"><h2>${y===YEARS[0]&&last<17?'Scores and schedule':'Weekly scores'}</h2><div class="weeks" role="group" aria-label="Week">${[...Array(17)].map((_,i)=>`<button data-wk="${i+1}" data-y="${y}" aria-label="Week ${i+1}" aria-pressed="${i+1===cur}">${i+1}</button>`).join('')}</div><div id="wkv" class="wkv" aria-live="polite">${weekView(y,cur)}</div></div></div>`};
 const potBand=()=>{const y=YEARS[0],p=poolOf(y),pr=p.pr.filter(x=>x[1]);return `<div class="band pink" id="s-pot"><div class="in"><h2>${y} pot and payouts</h2><div class="figs five">${[['Total prize pool',p.tot],...pr].map(x=>`<div><span class="big">${cash(x[1])}</span><small>${x[0]}${x[2]?'<br>'+tm(x[2]):''}</small></div>`).join('')}</div><p><a href="#prizes-${y}">See where the money came from</a></p></div></div>`};
@@ -99,6 +99,7 @@ const mark=()=>{const t=my(),A=$('#app');A.querySelectorAll('.mine').forEach(e=>
 V.home=()=>{const [a,b]=FINAL,s=t=>D.standings[2026].find(r=>r[0]===t),A=all(a),B=all(b),bd=t=>D.bdp.find(r=>r[0]===t),ti=t=>YEARS.filter(y=>res(y)[1]===t).length;
 const stars=[...Array(40)].map((_,i)=>{const x=(i%10)*130+(Math.floor(i/10)%2?65:0)+20,y=Math.floor(i/10)*92+34;return `<path transform="translate(${x} ${y}) scale(1.25)" d="M0-10 2.4-3.2 9.5-3.1 3.8 1.2 5.9 8.1 0 4-5.9 8.1-3.8 1.2-9.5-3.1-2.4-3.2z"/>`}).join('');
 return `<div class="hero"><svg class="stars" viewBox="0 0 1300 400" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g fill="#fff" opacity=".13">${stars}</g></svg><div class="in"><div class="txt"><h1>Pork Roll Football League</h1><p>Ten teams, one keeper each, a trophy for the winner and a punishment for the loser. Every season since 2019 is in here.</p><div class="btns"><a class="btn y" href="#season-2026">2026 season</a><a class="btn" href="#records">Record book</a><a class="btn" href="#rules">Da Rules</a>${PAYBTN('Pay the league','btn')}</div><p class="add"><span>Download the Official PRFL App</span> ${ADD('iphone','Add to iPhone')} ${ADD('android','Add to Android')}</p></div><div class="pic">${slice()}<img src="logo.png" alt="Pork Roll Football League shield logo"></div></div></div>
+<div id="livebox">${liveHome()}</div>
 ${myTeam()}
 ${LIVE?'':reigning()}
 ${offYear()?offseason(offYear()):LIVE?weekScores():''}
@@ -556,6 +557,58 @@ ${A.map((p,i)=>`<tr><td>${pl(p,0,i)}</td><td class="n">${pt(p[2],B[i][2])}</td><
 ${ax||bx?`<tr class="bo"><td>${ax?'Higher seed bonus':''}</td><td class="n">${ax?n2(ax):''}</td><td class="s"></td><td class="n">${bx?n2(bx):''}</td><td>${bx?'Higher seed bonus':''}</td></tr>`:''}</tbody></table></div></div>
 <div class="band pale"><div class="in"><h2>Left on the bench</h2><div class="two">${bench(a,ab,2)}${bench(b,bb,3)}</div></div></div>`};
 
+// Live scores (Jim, 2026-12-31). On porkrollfootballleague.com the visitor's browser reads Sleeper every minute while the page is open on a game day. Nothing live is saved: standings, records and money
+// still change only when a finished week is put on the site. claude.ai pages can't read other sites, so there LV shows a link. Names and game days come from live.js (sheets/livedata.py).
+const LD=window.LIVEDATA,LV={w:0,d:null,at:0,bad:false};
+// the date in New York; games that run past midnight still belong to the day before
+const nyDay=(h=0)=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(Date.now()-h*36e5));
+const liveWeek=()=>{if(!LD||LD.y!==YEARS[0])return 0;const w=lastOf(LD.y)+1,d=LD.days[w];return w<=17&&d&&nyDay()>=d[0]&&toPlay(LD.y,w).length?w:0};
+const gameDay=()=>{const w=liveWeek();return !!w&&(LD.days[w].includes(nyDay())||LD.days[w].includes(nyDay(5)))};
+const nfl=t=>LV.d?.sched[t],begun=p=>{const x=nfl(LD.P[p]?.[2]);return !!x&&x.status!=='pre_game'},over=()=>LV.d&&Object.values(LV.d.sched).every(x=>x.status==='complete');
+const liveOn=()=>LV.d&&Object.values(LV.d.sched).some(x=>x.status!=='pre_game');
+const liveSide=(t,bo)=>{const m=LV.d.m.find(m=>LD.T[m.roster_id]===t);if(!m)return null;const pp=m.players_points||{},st=m.starters||[],one=p=>({id:p,p:LD.P[p]||(p==='0'?['Empty spot','']:['New player','']),v:pp[p]||0});
+return {t,bo,st:st.map((p,i)=>({...one(p),v:m.starters_points?.[i]??pp[p]??0})),bn:(m.players||[]).filter(p=>!st.includes(p)).map(one).sort((a,b)=>b.v-a.v),pts:(m.points||0)+bo,left:st.filter(p=>p!=='0'&&LD.P[p]?.[2]&&nfl(LD.P[p][2])&&nfl(LD.P[p][2]).status==='pre_game').length,on:st.filter(p=>nfl(LD.P[p]?.[2])?.status==='in_game').length}};
+// schedule.js lists the higher seed first, which starts with 4 points in the Big Dick Playoffs and the Irrelevant Bowl
+const liveGames=()=>toPlay(LD.y,LV.w).map(([r,a,b])=>[r,liveSide(a,/final|Irrelevant/i.test(r)?4:0),liveSide(b,0)]).filter(g=>g[1]&&g[2]);
+const clock=()=>new Date(LV.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+const liveNote=()=>`<p class="livenote"><span class="dot${over()?' off':''}"></span>${over()?'Every game is over. The score is unofficial until the site’s next update.':`Updated ${clock()}. Scores refresh every minute while games are on.`}${LV.bad?' Sleeper is not answering right now, so these may be behind.':''}</p>`;
+const togo=s=>over()?'':s.on?`${s.on} playing${s.left?`, ${s.left} to go`:''}`:s.left?`${s.left} to go`:'All done';
+const liveCards=()=>{const row=(s,o)=>`<div class="${s.pts>=o.pts?'win':'lose'}"><span>${tm(s.t)}<small>${togo(s)}</small></span><span>${n2(s.pts)}</span></div>`;
+return `<div class="wk">${liveGames().map(([r,a,b])=>`<div>${r?`<h3>${rlab(r,LD.y)}</h3>`:''}<div class="gm lv${r==='Final'?' f':''}">${row(a,b)}${row(b,a)}<a class="box" href="#live-${slug(a.t)}">${over()?'Box score':'Live box score'}</a></div></div>`).join('')}</div>`};
+const liveHome=()=>{const w=liveWeek();if(!w)return '';
+if(!APP)return gameDay()?`<div class="band yolk" id="s-live"><div class="in"><h2>Week ${w} live scores</h2><p>Scores update every minute during games on porkrollfootballleague.com.</p><div class="btns"><a class="btn" href="https://porkrollfootballleague.com/#home" target="_blank" rel="noopener">See live scores</a></div></div></div>`:'';
+return liveOn()&&LV.w===w?`<div class="band" id="s-live"><div class="in"><h2>Week ${w} ${over()?'scores, unofficial':'live scores'}</h2>${liveNote()}${liveCards()}</div></div>`:''};
+V.live=k=>{const w=liveWeek();if(!APP||!w)return V.home();if(!LV.d)return head(`Week ${w} live`,'')+`<div class="band"><div class="in"><p>${LV.bad?'Sleeper is not answering right now. This page keeps trying.':'Loading scores from Sleeper.'}</p></div></div>`;
+const g=liveGames().find(g=>slug(g[1].t)===k||slug(g[2].t)===k);if(!g)return V.home();const [r,a,b]=g,y=LD.y,sl=(REGULAR.slots[y]||[]),sd=t=>D.seeds[y]?.[t]&&r?'Seed '+D.seeds[y][t]:'';
+const day=t=>{const x=nfl(t);if(!x)return 'No game this week';const d=new Date(x.date+'T12:00:00');return `Plays ${d.toLocaleDateString('en-US',{weekday:'long'})}, ${x.home===t?'vs. '+x.away:'at '+x.home}`};
+const say=q=>{const t=q.p[2];if(q.id==='0')return '';if(!t||!nfl(t))return day(t);const x=nfl(t);if(x.status==='pre_game')return day(t);const l=statLine(LV.d.st[q.id],q.p[1]);return x.status==='in_game'?`<span class="dot"></span>${l==='Did not play'?'No stats yet':l}`:l};
+const pl=q=>`${esc(q.p[0])}${q.p[1]?` <small>${q.p[1]==='DEF'?'D/ST':q.p[1]}</small>`:''}<small class="st">${say(q)}</small>`,pt=(q,o)=>!begun(q.id)?'–':q.v>=o.v?`<b>${n2(q.v)}</b>`:n2(q.v);
+const bench=s=>`<div><h3>${esc(s.t)}</h3>${tbl(['Player','Points'],s.bn.map(q=>[pl(q),begun(q.id)?n2(q.v):'–']),['l w'])}</div>`;
+return head(`${r?rlab(r,y):'Week '+w} ${over()?'(unofficial)':'live'}`,`${esc(a.t)} ${n2(a.pts)}, ${esc(b.t)} ${n2(b.pts)}`)+`<div class="band"><div class="in">${liveNote()}<div class="btns"><a class="btn" href="#weeks-${y}">Every Week ${w} game</a><a class="btn" href="#rivalries-${slug(a.t)}--${slug(b.t)}">Past meetings</a></div>
+<table class="duo"><thead><tr><th>${tm(a.t)}<small>${[sd(a.t),togo(a)].filter(Boolean).join('<br>')}</small></th><th class="n">${n2(a.pts)}</th><th class="s"></th><th class="n">${n2(b.pts)}</th><th>${tm(b.t)}<small>${[sd(b.t),togo(b)].filter(Boolean).join('<br>')}</small></th></tr></thead><tbody>
+${a.st.map((q,i)=>`<tr><td>${pl(q)}</td><td class="n">${pt(q,b.st[i])}</td><td class="s">${sl[i]||''}</td><td class="n">${pt(b.st[i],q)}</td><td>${pl(b.st[i])}</td></tr>`).join('')}
+${a.bo?`<tr class="bo"><td>Higher seed bonus</td><td class="n">${n2(a.bo)}</td><td class="s"></td><td class="n"></td><td></td></tr>`:''}</tbody></table></div></div>
+<div class="band pale"><div class="in"><h2>On the bench</h2><div class="two">${bench(a)}${bench(b)}</div></div></div>`};
+// the same short stat lines as sheets/statline.py
+const statLine=(q,pos)=>{if(!q)return 'Did not play';const g=k=>Math.round(q[k]||0),n=(k,a,b)=>g(k)?`${g(k)} ${g(k)===1?a:b||a}`:'',j=(...x)=>x.filter(Boolean).join(', ');let o=[];
+if(pos==='DEF')return j(`${g('pts_allow')} points allowed`,n('sack','sack','sacks'),n('int','INT'),n('fum_rec','fumble recovery','fumble recoveries'),g('def_td')+g('def_st_td')?`${g('def_td')+g('def_st_td')} TD`:'',n('safe','safety','safeties'),n('blk_kick','blocked kick','blocked kicks'));
+if(g('pass_att'))o.push(j(`${g('pass_cmp')}/${g('pass_att')}`,`${g('pass_yd')} pass yds`,n('pass_td','TD'),n('pass_int','INT')));
+const ru=g('rush_att')||g('rush_yd')?j(`${g('rush_att')} rush`,`${g('rush_yd')} yds`,n('rush_td','TD')):'',re=g('rec')||g('rec_yd')?j(`${g('rec')} rec`,`${g('rec_yd')} yds`,n('rec_td','TD')):'';o.push(...(pos==='WR'||pos==='TE'?[re,ru]:[ru,re]));
+if(['fga','fgm','xpa','xpm','xpmiss'].some(g)){const f=g('fgm'),x=g('xpm');o.push(j(`${f}/${f+g('fgmiss')} FG${g('fgm_50p')?` (${g('fgm_50p')} from 50+)`:''}`,`${x}/${x+g('xpmiss')} XP`))}
+const t=g('pass_2pt')+g('rush_2pt')+g('rec_2pt'),d=g('st_td')+g('fum_rec_td')+g('def_td');o.push(j(t?`${t} two-point conversion${t>1?'s':''}`:'',d?`${d} other TD`:'',n('fum_lost','fumble lost','fumbles lost')));
+return o.filter(Boolean).join('; ')||(q.gp||q.gms_active?'No stats':'Did not play')};
+const livePaint=()=>{const h=location.hash.slice(1),b=$('#livebox');if(b)b.innerHTML=liveHome();if(h.startsWith('live-')){const y=scrollY;$('#app').innerHTML=V.live(h.slice(5));scrollTo(0,y)}
+const k=$('.weeks [aria-pressed="true"]');if(k&&+k.dataset.y===LD.y&&+k.dataset.wk===LV.w&&$('#wkv'))$('#wkv').innerHTML=weekView(LD.y,LV.w)};
+let liveBusy=false;const livePull=async()=>{const w=APP?liveWeek():0;if(!w||document.hidden||liveBusy)return;liveBusy=true;
+try{const f=async u=>{const r=await fetch('https://api.sleeper.app/'+u);if(!r.ok)throw r.status;return r.json()},[m,s,st]=await Promise.all([f(`v1/league/${LD.id}/matchups/${w}`),f(`schedule/nfl/regular/${LD.y}`),f(`v1/stats/nfl/regular/${LD.y}/${w}`)]),sched={};
+for(const x of s)if(x.week===w)sched[x.home]=sched[x.away]=x;
+// Sleeper's list of games can run ten minutes behind, so a team whose players have stats is playing
+for(const p in st)if(LD.P[p]?.[2]&&(st[p].gp||st[p].pts_allow!=null)&&sched[LD.P[p][2]]?.status==='pre_game')sched[LD.P[p][2]].status='in_game';
+LV.d={m,sched,st};LV.w=w;LV.at=Date.now();LV.bad=false}catch{LV.bad=true}
+liveBusy=false;livePaint()};
+setInterval(()=>{if(gameDay()&&!(over()&&LV.w===liveWeek()))livePull()},6e4);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-LV.at>3e4)livePull()});
+
 // home screen shortcuts, linked from the home page
 // PRFL_APP is set only in the installable version (site-tools/app/build.py)
 // the league's Cash App account, from Da Rules; payments are still entered in the League Portal by hand
@@ -603,8 +656,8 @@ const fold=()=>document.querySelectorAll('#app .band h2').forEach(h=>{if(!FOLD.t
 d.className='fold';b.className='fbody';p.insertBefore(d,h);t.append(h);if(h.textContent==='Trade Transactions'&&d.nextElementSibling?.matches('p.note'))t.append(d.nextElementSibling);m.append(t);while(d.nextSibling)b.append(d.nextSibling);d.append(m,b)});
 const go=id=>{const e=$('#s-'+id);if(!e)return;const d=e.querySelector('.fold');if(d)d.open=true;e.scrollIntoView()};
 let AT;
-function show(){const h=location.hash.slice(1)||'home',[,k,arg]=h.match(/^(season|team|game|rivalries|draft|ledger|prizes|moves|weeks)-(.+)$/)||[,h];const f=V[k]||V.home;$('#app').innerHTML=f(arg);if($('#rslide')){$('#rslide').oninput=e=>{rstop();rstep(+e.target.value)};rstep(RY.length-1)};if(['season','ledger','draft','prizes','moves','weeks'].includes(k))fold();if(k==='game')need(arg.slice(0,4));
-const y=arg?+arg.slice(0,4):YEARS[0],at=['season','game','ledger','draft','prizes','moves','weeks'].includes(k)?(y===YEARS[0]?'now':'history'):k==='team'?'teams':k==='money'?'records':k;
+function show(){const h=location.hash.slice(1)||'home',[,k,arg]=h.match(/^(season|team|game|live|rivalries|draft|ledger|prizes|moves|weeks)-(.+)$/)||[,h];const f=V[k]||V.home;$('#app').innerHTML=f(arg);if($('#rslide')){$('#rslide').oninput=e=>{rstop();rstep(+e.target.value)};rstep(RY.length-1)};if(['season','ledger','draft','prizes','moves','weeks'].includes(k))fold();if(k==='game')need(arg.slice(0,4));
+const y=arg&&k!=='live'?+arg.slice(0,4):YEARS[0],at=['season','game','live','ledger','draft','prizes','moves','weeks'].includes(k)?(y===YEARS[0]?'now':'history'):k==='team'?'teams':k==='money'?'records':k;
 $('#menu').innerHTML=MENU.map(m=>`<a href="#${m[0]}" class="${(m[2]||m[0])===at?'on':''}">${m[1]}</a>`).join('');AT=at;if($('#side').open)$('#side').close();$('#where').textContent=(MENU.find(m=>(m[2]||m[0])===at)||[,h==='home'?'Home':h==='search'?'Search':''])[1];$('#menu .on')?.scrollIntoView({block:'nearest',inline:'center'});scrollTo(0,0);if(k==='search')$('#sq').focus({preventScroll:true});if(['ledger','draft','prizes','moves','weeks'].includes(k)){go(k);document.fonts?.ready.then(()=>{if(location.hash.slice(1)===h)go(k)})}}
 addEventListener('hashchange',show);
 const app=$('#app');
@@ -619,4 +672,5 @@ $('#mopen').addEventListener('click',()=>{const h=location.hash.slice(1)||'home'
 side.innerHTML=`<div class="stop"><b>Menu</b><button class="sx" aria-label="Close menu">✕</button></div><ul>${[['home','Home'],...MENU,['search','Search']].map(m=>`<li><a href="#${m[0]}"${(m[2]||m[0])===(AT||h)?' aria-current="page"':''}>${m[1]}</a></li>`).join('')}</ul>${js.length?`<p>On this page</p><div class="sj">${js.map(b=>`<button data-j="${b.dataset.j}">${b.textContent}</button>`).join('')}</div>`:''}`;side.showModal()});
 side.addEventListener('click',e=>{const a=e.target.closest('a'),b=e.target.closest('button');if(a){const same=a.hash===(location.hash||'#home');side.close();if(same)scrollTo(0,0)}else if(b){side.close();if(b.dataset.j)go(b.dataset.j)}else if(e.target===side)side.close()});
 show();
+livePull();
 }
