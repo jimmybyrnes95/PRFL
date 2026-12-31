@@ -968,7 +968,7 @@ ${ax||bx?`<tr class="bo"><td>${ax?'Higher seed bonus':''}</td><td class="n">${ax
 // the league's Cash App account, from Da Rules; payments are still entered in the League Portal by hand
 const PAY='https://cash.app/$PRFLFunds',PAYBTN=(w,c='btn y')=>`<a class="${c}" href="${PAY}" target="_blank" rel="noopener">${w}</a>`;
 // READY: porkrollfootballleague.com has its security certificate, so the claude.ai home page can send phones there to install
-const READY=false,ADD=(k,w)=>READY&&!window.PRFL_APP?`<a href="https://porkrollfootballleague.com/#${k}" target="_blank" rel="noopener">${w}</a>`:`<a href="#${k}">${w}</a>`;
+const READY=true,ADD=(k,w)=>READY&&!window.PRFL_APP?`<a href="https://porkrollfootballleague.com/#${k}" target="_blank" rel="noopener">${w}</a>`:`<a href="#${k}">${w}</a>`;
 const APP=window.PRFL_APP,LINK=APP||'https://claude.ai/artifact/6mFkrSwJPYTHHYzhNHtqf7';
 const phone=(name,img,steps,other,app)=>head(`Add PRFL to your ${name}`,'Put the league on your home screen with its own icon.')+`<div class="band"><div class="in phone"><div class="ico"><img src="${img}" alt="PRFL app icon: the pork roll mascot on royal blue" width="200" height="200">${app?'':'<p class="note">Press and hold the icon to save it.</p>'}</div><ol>${steps.map(x=>`<li><b>${x[0]}</b><span>${x[1]}</span></li>`).join('')}</ol></div></div><div class="band pale"><div class="in"><div class="btns"><a class="btn" href="#${other[0]}">${other[1]}</a><a class="btn" href="#home">Back to the home page</a></div></div></div>`;
 const copy=`<button id="copy">Copy the link</button><input id="link" readonly value="${LINK}" aria-label="Link to this site">`;
