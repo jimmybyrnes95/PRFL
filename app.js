@@ -605,6 +605,16 @@ return `<div class="band" id="s-week"><div class="in"><div><h2>Week ${w} scorebo
 const liveHome=()=>{const w=liveWeek();if(!w)return '';
 if(!APP)return '';
 return liveOn()&&LV.w===w?`<div class="band" id="s-live"><div class="in"><h2>Week ${w} ${over()?'scores, unofficial':'live scores'}</h2>${liveNote()}${liveCards()}</div></div>`:''};
+// Sleeper's projections and injury list for the live box scores (Jim, 2026-12-31). One file for the whole league, so it is read only while such a page is open, again every 10 minutes. Points use the league's own scoring (LD.score).
+const PJ={d:null,w:0,at:0,busy:false},INJ={Questionable:'Q',Doubtful:'D',Out:'O',Sus:'SUS'};
+const proj=q=>PJ.d&&PJ.w===LV.w&&q.id!=='0'?PJ.d[q.id]?.[0]??0:null,projOf=s=>PJ.d&&PJ.w===LV.w?s.st.reduce((a,q)=>a+(proj(q)||0),0)+s.bo:null;
+const pjs=v=>v==null?'':`<small class="pj">${n2(v)}</small>`;
+const inj=q=>{const x=PJ.w===LV.w&&PJ.d?.[q.id];return x&&x[1]?` <span class="inj" title="${esc(x[1]+(x[2]?', '+x[2].toLowerCase():''))}">${esc(INJ[x[1]]||x[1])}</span>`:''};
+const projPull=async()=>{const w=APP?liveWeek():0;if(!w||!LD.score||!/^#(live-|median-)/.test(location.hash)||document.hidden||PJ.busy||(PJ.w===w&&Date.now()-PJ.at<6e5))return;PJ.busy=true;
+try{const x=await fetch(`https://api.sleeper.app/projections/nfl/${LD.y}/${w}?season_type=regular&`+['QB','RB','WR','TE','K','DEF'].map(p=>'position[]='+p).join('&'));if(!x.ok)throw x.status;const d={};
+for(const q of await x.json()){let v=0;for(const k in q.stats||{})v+=(LD.score[k]||0)*(+q.stats[k]||0);d[q.player_id]=[Math.round(v*100)/100,q.player?.injury_status||'',q.player?.injury_body_part||'']}
+PJ.d=d;PJ.w=w;PJ.at=Date.now();if(LV.d)livePaint()}catch{}PJ.busy=false};
+addEventListener('hashchange',projPull);document.addEventListener('visibilitychange',projPull);setInterval(projPull,6e4);
 const liveDay=t=>{const x=nfl(t);if(!x)return 'No game this week';const d=new Date(x.date+'T12:00:00');return `Plays ${d.toLocaleDateString('en-US',{weekday:'long'})}, ${x.home===t?'vs. '+x.away:'at '+x.home}`};
 const liveSay=q=>{const t=q.p[2];if(q.id==='0')return '';if(!t||!nfl(t))return liveDay(t);const x=nfl(t);if(x.status==='pre_game')return liveDay(t);const l=statLine(LV.d.st[q.id],q.p[1]);return x.status==='in_game'?`<span class="dot"></span>${l==='Did not play'?'No stats yet':l}`:l};
 // Against the league median (Jim, 2026-12-31): seasons since 2025, regular season weeks. sides() gives the ten teams of a week, finished or live, best score first.
@@ -622,17 +632,17 @@ return `<div class="medc"><div class="gm">${l.filter(s=>s.pts>m).map(row).join('
 V.median=arg=>{const [,y,w,k]=arg.match(/^(\d{4})-(\d+)-(.+)$/)||[],l=sides(+y,+w),s=l.find(x=>slug(x.t)===k);if(!s||!medWeek(+y,+w))return V.season(y);
 const m=mid(l.map(x=>x.pts)),sl=REGULAR.slots[y]||[],d=s.pts-m,live=s.live&&!over(),i=l.indexOf(s),at=sl.map(()=>0);
 for(const pos of new Set(sl)){const ix=sl.map((x,j)=>x===pos?j:-1).filter(j=>j>=0),rank=t=>ix.map(j=>t.st[j]?.v||0).sort((a,b)=>b-a),all=l.map(rank);[...ix].sort((a,b)=>(s.st[b]?.v||0)-(s.st[a]?.v||0)).forEach((j,r)=>at[j]=mid(all.map(x=>x[r])))}
-const row=(p,j)=>`<tr><td>${esc(p.n)}${p.pos&&p.pos!==sl[j]?` <small>${p.pos}</small>`:''}<small class="st"${p.q?'':` data-st="${s.k},${j}"`}>${p.q?liveSay(p.q):''}</small></td><td class="s">${sl[j]||''}</td><td class="n">${p.on?(p.v>=at[j]?`<b>${n2(p.v)}</b>`:n2(p.v)):'–'}</td><td class="n">${n2(at[j])}</td><td class="n">${p.on?vsm(p.v-at[j]):'–'}</td></tr>`;
+const row=(p,j)=>`<tr><td>${esc(p.n)}${p.q?inj(p.q):''}${p.pos&&p.pos!==sl[j]?` <small>${p.pos}</small>`:''}<small class="st"${p.q?'':` data-st="${s.k},${j}"`}>${p.q?liveSay(p.q):''}</small></td><td class="s">${sl[j]||''}</td><td class="n">${p.on?(p.v>=at[j]?`<b>${n2(p.v)}</b>`:n2(p.v)):'–'}${p.q?pjs(proj(p.q)):''}</td><td class="n">${n2(at[j])}</td><td class="n">${p.on?vsm(p.v-at[j]):'–'}</td></tr>`;
 return head(`${esc(s.t)} vs. the median`,`${y} Week ${w}. ${live?(d>0?'Winning':'Losing'):(d>0?'Win':'Loss')} by ${n2(Math.abs(d))}.`)+`<div class="band"${s.id?` data-gid="${s.id}"`:''}><div class="in">${s.live?liveNote():''}<div class="btns"><a class="btn" href="#weeks-${y}">Scores and schedule</a><a class="btn" href="#${s.live?`live-${slug(s.t)}`:`game-${s.id}`}">${esc(s.t)}’s matchup</a></div>
 <div class="fit"><table class="medb"><thead><tr><th>${tm(s.t)}</th><th class="s"></th><th class="n">Points</th><th class="n">Median</th><th class="n">+/−</th></tr></thead><tbody>${s.st.map(row).join('')}<tr class="tot"><td>Total</td><td class="s"></td><td class="n">${n2(s.pts)}</td><td class="n">${n2(m)}</td><td class="n">${vsm(d)}</td></tr></tbody></table></div>
 <p class="note">The median at each spot is the middle score of all ten teams there, so the column doesn’t add up to the league median.</p></div></div>`};
 V.live=k=>{const w=liveWeek();if(!APP||!w)return V.home();if(!LV.d)return head(`Week ${w} live`,'')+`<div class="band"><div class="in"><p>${LV.bad?'Sleeper is not answering right now. This page keeps trying.':'Loading scores from Sleeper.'}</p></div></div>`;
 const g=liveGames().find(g=>slug(g[1].t)===k||slug(g[2].t)===k);if(!g)return V.home();const [r,a,b]=g,y=LD.y,sl=(REGULAR.slots[y]||[]),sd=t=>D.seeds[y]?.[t]&&r?'Seed '+D.seeds[y][t]:'';
 const say=liveSay;
-const pl=q=>`${esc(q.p[0])}${q.p[1]?` <small>${q.p[1]==='DEF'?'D/ST':q.p[1]}</small>`:''}<small class="st">${say(q)}</small>`,pt=(q,o)=>!begun(q.id)?'–':q.v>=o.v?`<b>${n2(q.v)}</b>`:n2(q.v);
-const bench=s=>`<div><h3>${esc(s.t)}</h3>${tbl(['Player','Points'],s.bn.map(q=>[pl(q),begun(q.id)?n2(q.v):'–']),['l w'])}</div>`;
+const pl=q=>`${esc(q.p[0])}${inj(q)}${q.p[1]?` <small>${q.p[1]==='DEF'?'D/ST':q.p[1]}</small>`:''}<small class="st">${say(q)}</small>`,pt=(q,o)=>(!begun(q.id)?'–':q.v>=o.v?`<b>${n2(q.v)}</b>`:n2(q.v))+pjs(proj(q)),got=PJ.d&&PJ.w===w,pa=projOf(a),pb=projOf(b);
+const bench=s=>`<div><h3>${esc(s.t)}</h3>${tbl(['Player','Points',...(got?['Proj.']:[])],s.bn.map(q=>[pl(q),begun(q.id)?n2(q.v):'–',...(got?[n2(proj(q)||0)]:[])]),['l w'])}</div>`;
 return head(`${r?rlab(r,y):'Week '+w} ${over()?'(unofficial)':'live'}`,`${esc(a.t)} ${n2(a.pts)}, ${esc(b.t)} ${n2(b.pts)}`)+`<div class="band"><div class="in">${liveNote()}<div class="btns"><a class="btn" href="#weeks-${y}">Every Week ${w} game</a><a class="btn" href="#rivalries-${slug(a.t)}--${slug(b.t)}">Past meetings</a></div>
-<table class="duo"><thead><tr><th>${tm(a.t)}<small>${[sd(a.t),togo(a)].filter(Boolean).join('<br>')}</small></th><th class="n">${n2(a.pts)}</th><th class="s"></th><th class="n">${n2(b.pts)}</th><th>${tm(b.t)}<small>${[sd(b.t),togo(b)].filter(Boolean).join('<br>')}</small></th></tr></thead><tbody>
+<table class="duo"><thead><tr><th>${tm(a.t)}<small>${[sd(a.t),togo(a)].filter(Boolean).join('<br>')}</small></th><th class="n">${n2(a.pts)}${pjs(pa)}</th><th class="s">${got?'<small class="pj">Proj.</small>':''}</th><th class="n">${n2(b.pts)}${pjs(pb)}</th><th>${tm(b.t)}<small>${[sd(b.t),togo(b)].filter(Boolean).join('<br>')}</small></th></tr></thead><tbody>
 ${a.st.map((q,i)=>`<tr><td>${pl(q)}</td><td class="n">${pt(q,b.st[i])}</td><td class="s">${sl[i]||''}</td><td class="n">${pt(b.st[i],q)}</td><td>${pl(b.st[i])}</td></tr>`).join('')}
 ${a.bo?`<tr class="bo"><td>Higher seed bonus</td><td class="n">${n2(a.bo)}</td><td class="s"></td><td class="n"></td><td></td></tr>`:''}</tbody></table></div></div>
 <div class="band pale"><div class="in"><h2>On the bench</h2><div class="two">${bench(a)}${bench(b)}</div></div></div>`};
@@ -758,5 +768,5 @@ document.addEventListener('click',e=>{if(SK&&!e.target.closest('#secs,#menu [dat
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SK){const a=$(`#menu [data-top=${SK}]`);secOpen('');a.focus()}});
 addEventListener('resize',()=>{if(SK)secOpen('')});
 show();
-livePull();rosterPull();movesPull();
+livePull();rosterPull();movesPull();projPull();
 }
