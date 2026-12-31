@@ -706,7 +706,7 @@ V.search=()=>`<div class="blue band"><div class="in"><h1>Search</h1><label for="
 
 const MENU=[['teams','Teams'],['season-'+YEARS[0],YEARS[0]+' Season','now'],['history','History'],['records','Records'],['rivalries','Rivalries'],['rules','Da Rules']];
 // long parts of a season page start closed (trial, Jim, 2026-12-30). The heading, and a note right under Trade Transactions, stay visible
-const FOLD=/^(\d{4} draft board|Who (can|could) be kept for \d{4}|\d{4} draft lottery results)$/;
+const FOLD=/^Who could be kept for \d{4}$/; // Jim, 2026-12-31: the draft board and the lottery results always show
 const fold=()=>document.querySelectorAll('#app .band h2').forEach(h=>{if(!FOLD.test(h.textContent))return;const p=h.parentElement,d=document.createElement('details'),m=document.createElement('summary'),t=document.createElement('div'),b=document.createElement('div');
 d.className='fold';b.className='fbody';p.insertBefore(d,h);t.append(h);if(h.textContent==='Trade Transactions'&&d.nextElementSibling?.matches('p.note'))t.append(d.nextElementSibling);m.append(t);while(d.nextSibling)b.append(d.nextSibling);d.append(m,b)});
 const go=id=>{const e=$('#s-'+id);if(!e)return;const d=e.querySelector('.fold');if(d)d.open=true;e.scrollIntoView()};
