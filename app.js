@@ -110,9 +110,9 @@ return `<div class="band yolk" id="s-pork"><div class="in"><h2>Pork Bowl ${ROMAN
 V.home=()=>{// "My team" is the first thing on the page, without a banner above it, and the app links are the last (Jim, 2026-12-31)
 return `<h1 class="vh">Pork Roll Football League</h1>
 ${myTeam()}
-<div id="livebox">${liveHome()}</div>
+<div id="livebox">${homeWeek()}</div>
 ${LIVE?'':reigning()}
-${offYear()?offseason(offYear()):LIVE?weekScores():''}
+${offYear()?offseason(offYear()):''}
 ${LIVE?reigning():''}
 ${porkBand()}
 ${potBand()}
@@ -592,8 +592,14 @@ const liveNote=()=>`<p class="livenote"><span class="dot${over()?' off':''}"></s
 const togo=s=>over()?'':s.on?`${s.on} playing${s.left?`, ${s.left} to go`:''}`:s.left?`${s.left} to go`:'All done';
 const liveCards=(x='')=>{const row=(s,o)=>`<div class="${s.pts>=o.pts?'win':'lose'}"><span>${tm(s.t)}<small>${togo(s)}</small></span><span>${n2(s.pts)}</span></div>`;
 return `<div class="wk">${liveGames().map(([r,a,b])=>`<div>${r?`<h3>${rlab(r,LD.y)}</h3>`:''}<div class="gm lv${r==='Final'?' f':''}">${row(a,b)}${row(b,a)}<a class="box" href="#live-${slug(a.t)}">${over()?'Box score':'Live box score'}</a></div></div>`).join('')}${x}</div>`};
+// The home page's scoreboard (Jim, 2026-12-31): last week's scores until Thursday 10:08 AM Eastern (or the week's first game day, if that is earlier), then the new week. It goes by the clock, so it needs no update.
+const turned=w=>{const d=LD?.y===YEARS[0]&&LD.days[w];if(!d)return false;const t=new Date([...d].sort().pop()+'T12:00:00Z');while(t.getUTCDay()!==4)t.setUTCDate(t.getUTCDate()-1);const day=[t.toISOString().slice(0,10),d[0]].sort()[0];return nyDay()>day||nyDay()===day&&new Intl.DateTimeFormat('en-GB',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date())>='10:08'};
+const homeWeek=()=>{if(offYear()||!LIVE)return '';const y=YEARS[0],w=lastOf(y)+1,n=toPlay(y,w);if(!n.length||w>1&&!turned(w))return weekScores();if(liveOn()&&LV.w===w)return liveHome();
+const d=LD?.y===y?LD.days[w]:null,when=d&&nyDay()<=d[0]?`Games start ${new Date(d[0]+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}.`:'';
+const bo=APP&&LV.d&&LV.w===w&&liveGames().some(g=>g[1].bo)?' The higher seed starts with 4 points.':'';
+return `<div class="band" id="s-week"><div class="in"><div><h2>Week ${w} scoreboard</h2>${when||bo?`<p style="margin-top:8px">${when}${bo}</p>`:''}</div>${APP&&LV.d&&LV.w===w?liveCards():gameCards(y,n)}${!APP&&liveWeek()===w?`<div class="btns"><a class="btn" href="https://porkrollfootballleague.com/#home" target="_blank" rel="noopener">See live scores</a></div>`:''}<p><a href="#weeks-${y}">Every week of the ${y} season</a></p></div></div>`};
 const liveHome=()=>{const w=liveWeek();if(!w)return '';
-if(!APP)return gameDay()?`<div class="band" id="s-live"><div class="in"><h2>Week ${w} live scores</h2><p>Scores update every minute during games on porkrollfootballleague.com.</p><div class="btns"><a class="btn" href="https://porkrollfootballleague.com/#home" target="_blank" rel="noopener">See live scores</a></div></div></div>`:'';
+if(!APP)return '';
 return liveOn()&&LV.w===w?`<div class="band" id="s-live"><div class="in"><h2>Week ${w} ${over()?'scores, unofficial':'live scores'}</h2>${liveNote()}${liveCards()}</div></div>`:''};
 const liveDay=t=>{const x=nfl(t);if(!x)return 'No game this week';const d=new Date(x.date+'T12:00:00');return `Plays ${d.toLocaleDateString('en-US',{weekday:'long'})}, ${x.home===t?'vs. '+x.away:'at '+x.home}`};
 const liveSay=q=>{const t=q.p[2];if(q.id==='0')return '';if(!t||!nfl(t))return liveDay(t);const x=nfl(t);if(x.status==='pre_game')return liveDay(t);const l=statLine(LV.d.st[q.id],q.p[1]);return x.status==='in_game'?`<span class="dot"></span>${l==='Did not play'?'No stats yet':l}`:l};
@@ -634,7 +640,7 @@ const ru=g('rush_att')||g('rush_yd')?j(`${g('rush_att')} rush`,`${g('rush_yd')} 
 if(['fga','fgm','xpa','xpm','xpmiss'].some(g)){const f=g('fgm'),x=g('xpm');o.push(j(`${f}/${f+g('fgmiss')} FG${g('fgm_50p')?` (${g('fgm_50p')} from 50+)`:''}`,`${x}/${x+g('xpmiss')} XP`))}
 const t=g('pass_2pt')+g('rush_2pt')+g('rec_2pt'),d=g('st_td')+g('fum_rec_td')+g('def_td');o.push(j(t?`${t} two-point conversion${t>1?'s':''}`:'',d?`${d} other TD`:'',n('fum_lost','fumble lost','fumbles lost')));
 return o.filter(Boolean).join('; ')||(q.gp||q.gms_active?'No stats':'Did not play')};
-const livePaint=()=>{const h=location.hash.slice(1),b=$('#livebox');if(b)b.innerHTML=liveHome();if(h.startsWith('live-')){const y=scrollY;$('#app').innerHTML=V.live(h.slice(5));scrollTo(0,y)}else if(LV.d&&h.startsWith(`median-${LD.y}-${LV.w}-`)){const y=scrollY;$('#app').innerHTML=V.median(h.slice(7));scrollTo(0,y)}
+const livePaint=()=>{const h=location.hash.slice(1),b=$('#livebox');if(b)b.innerHTML=homeWeek();if(h.startsWith('live-')){const y=scrollY;$('#app').innerHTML=V.live(h.slice(5));scrollTo(0,y)}else if(LV.d&&h.startsWith(`median-${LD.y}-${LV.w}-`)){const y=scrollY;$('#app').innerHTML=V.median(h.slice(7));scrollTo(0,y)}
 const k=$('.weeks [aria-pressed="true"]');if(k&&+k.dataset.y===LD.y&&+k.dataset.wk===LV.w&&$('#wkv'))$('#wkv').innerHTML=weekView(LD.y,LV.w)};
 let liveBusy=false;const livePull=async()=>{const w=APP?liveWeek():0;if(!w||document.hidden||liveBusy)return;liveBusy=true;
 try{const f=async u=>{const r=await fetch('https://api.sleeper.app/'+u);if(!r.ok)throw r.status;return r.json()},[m,s,st]=await Promise.all([f(`v1/league/${LD.id}/matchups/${w}`),f(`schedule/nfl/regular/${LD.y}`),f(`v1/stats/nfl/regular/${LD.y}/${w}`)]),sched={};
