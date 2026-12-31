@@ -1200,7 +1200,7 @@ side.addEventListener('click',e=>{const a=e.target.closest('a'),b=e.target.close
 // The sections of the running season, History, Records and Rivalries, and the ten teams, open from the top bar instead of a row of buttons (Jim, 2026-12-31). On phones they fold out under the page in the side menu.
 // TOPS: page address, something only that page has, its sections. Keys are the pages' names in MENU. Records shows one section at a time, the other two are one long page.
 const TOPS={now:['season-'+YEARS[0],'#s-standings',()=>seasonParts(YEARS[0])],history:['history','#s-hall',()=>HPARTS],records:['records','#lbs',()=>GROUPS().map(g=>[g,g])],
-teams:['teams','#app',()=>[['','All teams'],...T.slice().sort().map(t=>[slug(t),`<img src="teams/${slug(t)}.jpg" alt="">${esc(t)}`])]],rivalries:['rivalries','#s-duel',()=>[['duel','Head-to-head'],['matrix','Matchup Matrix'],['points','Points Matrix vs. Opponent']]]};
+teams:['teams','#app',()=>[['','All teams'],...T.slice().sort().map(t=>[slug(t),`<img src="teams/${slug(t)}.jpg" alt="">${esc(t)}`])]],rivalries:['rivalries','#s-duel',()=>[['duel','Tale of the Tape'],['matrix','Matchup Matrix'],['points','Points Matrix vs. Opponent']]]};
 const onTop=k=>AT===k&&!!$(TOPS[k][1]),curGroup=()=>AT==='records'?(location.hash==='#money'?'Money':group):AT==='teams'?(location.hash.match(/^#team-(.+)/)||[,''])[1]:null;
 const secList=k=>TOPS[k][2]().map(([id,n])=>`<button data-top="${k}" data-sec="${id}"${id===curGroup()?' aria-current="true"':''}>${n}</button>`).join('');
 const secs=document.createElement('div');secs.id='secs';secs.hidden=true;$('nav').append(secs);
