@@ -3,7 +3,7 @@ const D=PRFL,$=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const slug=t=>t.toLowerCase().replace(/[^a-z]+/g,'-');
 const T=Object.keys(D.h2h).filter(t=>t!=='Dumb and Dumber'),all=t=>D.alltime.find(r=>r[0]===t);
-const n2=x=>Number(x).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),usd=x=>'$'+(Number.isInteger(x)?x.toLocaleString('en-US'):n2(x)),pct=x=>(x*100).toFixed(1)+'%',cash=x=>'$'+n2(x),LIVE=/progress/i.test(D.results[0][1]),POT=LIVE?[1733.28,778.72]:null;
+const n2=x=>Number(x).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),usd=x=>'$'+(Number.isInteger(x)?x.toLocaleString('en-US'):n2(x)),pct=x=>(x*100).toFixed(1)+'%',cash=x=>'$'+n2(x),LIVE=/progress/i.test(D.results[0][1]),POT=LIVE?[1736.04,779.96]:null;
 const tm=t=>T.includes(t)?`<a href="#team-${slug(t)}">${esc(t)}</a>`:esc(t);
 const YEARS=Object.keys(D.standings).map(Number).sort((a,b)=>b-a);
 // the two finalists of the running season, higher seed first, from schedule.js once the semifinals are final; null before that
