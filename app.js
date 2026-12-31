@@ -769,4 +769,15 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SK){const a=$(`#men
 addEventListener('resize',()=>{if(SK)secOpen('')});
 show();
 livePull();rosterPull();movesPull();projPull();
+// Player pictures (Jim, 2026-12-31): put next to a player's name wherever a page lists one, as soon as it is drawn, so new sections get them by themselves. Not on draft boards (Jim) and not inside running text.
+// faces.js (sheets/faces.py) says where each name's picture is on the sheets in faces/. A player newer than the last update gets Sleeper's own picture on the .com.
+const FC=window.FACES||{rows:[],at:{}},NOFACE='.board,select,h1,h2,p.note,.call,.fc,svg,script,.st,nav';let LDN;
+const face=n=>{const k=pkey(n),a=ALIAS[k],i=FC.at[k]??(a?FC.at[pkey(a)]:undefined);if(i!=null){const q=Math.floor(i/100),c=i%100,h=FC.rows[q];return `<span class="fc" style="background-image:url(faces/${q}.webp);background-size:1000% ${h*100}%;background-position:${c%10/9*100}% ${h>1?Math.floor(c/10)/(h-1)*100:0}%"></span>`}
+if(!APP||!LD)return '';LDN??=Object.fromEntries(Object.entries(LD.P).map(([i,p])=>[pkey(p[0]),i]));const id=LDN[k];return id&&/^\d+$/.test(id)?`<span class="fc" style="background-image:url(https://sleepercdn.com/content/nfl/players/thumb/${id}.jpg);background-size:auto 100%;background-position:50% 0"></span>`:''};
+const faces=root=>{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),l=[];while(w.nextNode()){const t=w.currentNode,x=t.data.trim();if(x.length>3&&x.length<200&&!t.previousElementSibling?.classList.contains('fc')&&!t.parentElement.closest(NOFACE))l.push(t)}
+for(const t of l){const o=t.data.match(/^(Best: )?([^,]+)(, \d[\d.]+ .+)$/),of=o&&face(o[2]);if(of){const d=document.createElement('template');d.innerHTML=(o[1]||'')+of.replace('"fc"','"fc sm"')+esc(o[2]+o[3]);t.replaceWith(d.content);continue}const ps=t.data.split(', '),f=ps.map(x=>/^\s*[\dA-Z]/.test(x)?face(x.trim()):'');if(!f.some(Boolean))continue;const d=document.createElement('template');d.innerHTML=ps.map((x,i)=>ps.length>1||t.parentElement.closest('#s-trades')?`<span class="fcl">${f[i]}${esc(x.trim())}</span>`:f[i]+esc(x)).join('');const e=t.parentElement,bx=!d.content.querySelector('.fcl')&&e.closest('td,.lb li>span');t.replaceWith(d.content);
+// in a table or a list the picture stands next to both lines, when the name comes first there
+if(bx&&bx.textContent.trim().startsWith(ps[0].trim())&&bx.querySelectorAll('.fc').length===1)bx.classList.add('hf')}};
+new MutationObserver(m=>m.forEach(x=>x.addedNodes.forEach(n=>{if(n.nodeType===1&&n.isConnected&&!n.classList.contains('fc')&&!n.classList.contains('fcl'))faces(n)}))).observe(app,{childList:true,subtree:true});
+faces(app);
 }
